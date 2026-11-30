@@ -1,0 +1,4 @@
+# Adds the «Советник» voice button to the composer.
+- insert:
+    - id: dsh-voice
+      name: 'miishka-dsh-voice'

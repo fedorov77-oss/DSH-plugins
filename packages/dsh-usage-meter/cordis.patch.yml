@@ -1,0 +1,4 @@
+# Registers miishka-dsh-usage-meter.
+- insert:
+    - id: usage-meter
+      name: 'miishka-dsh-usage-meter'

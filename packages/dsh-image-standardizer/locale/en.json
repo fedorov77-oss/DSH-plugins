@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Image standardizer",
+    "description": "Adds the image_standardize tool: batch-replace a portrait background with one color while keeping the face. Uses the paid image API when configured, otherwise a local Python fallback.",
+    "detail": "docs/DETAIL.md"
+  }
+}

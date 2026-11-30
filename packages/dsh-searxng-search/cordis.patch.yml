@@ -1,0 +1,4 @@
+# Registers miishka-dsh-searxng-search.
+- insert:
+    - id: searxng-search
+      name: 'miishka-dsh-searxng-search'

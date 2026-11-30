@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Советник voice button",
+    "description": "Adds a microphone button to the DSH composer. Press it and speak: audio goes to a local ASR bridge at 127.0.0.1:8765, the transcript is placed into the draft and sent. While the button is on, assistant messages are spoken back through the same bridge. Requires the bridge service and the whisper-provider bundle; the button alone does nothing without them.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Spoken replies",
+    "description": "Speaks every finished assistant message through a local TTS bridge at 127.0.0.1:8765/say. Tool-call steps are skipped. Requires the bridge service.",
+    "detail": "docs/DETAIL.md"
+  }
+}

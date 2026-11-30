@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Поиск через SearXNG",
+    "description": "Регистрирует провайдера веб-поиска через локальный SearXNG и переключает на него поиск DSH. Нужен SearXNG на 127.0.0.1:8080 с включённым format=json.",
+    "detail": "docs/DETAIL.md"
+  }
+}

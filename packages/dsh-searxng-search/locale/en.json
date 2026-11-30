@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "SearXNG search",
+    "description": "Registers a web search provider backed by a local SearXNG instance and points DSH web search at it. Requires SearXNG reachable at 127.0.0.1:8080 with format=json enabled.",
+    "detail": "docs/DETAIL.md"
+  }
+}

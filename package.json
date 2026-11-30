@@ -1,0 +1,16 @@
+{
+  "name": "miishka-dsh-plugins",
+  "private": true,
+  "version": "1.0.0",
+  "description": "DSH plugins by Miishka: voice, search, knowledge, usage, theme, image tools.",
+  "license": "MIT",
+  "author": "Miishka",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fedorov77-oss/DSH-plugins.git"
+  },
+  "homepage": "https://miishka-ai.ru",
+  "workspaces": [
+    "packages/*"
+  ]
+}

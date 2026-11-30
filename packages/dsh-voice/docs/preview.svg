@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" role="img" aria-label="Кнопка микрофона «Советник» и озвученный ответ">
+  <rect width="640" height="300" fill="#F8FAFC" rx="18"/>
+  <rect x="64" y="196" width="512" height="64" rx="32" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="84" y="216" width="250" height="10" rx="5" fill="#E2E8F0"/>
+  <rect x="84" y="234" width="180" height="10" rx="5" fill="#E2E8F0"/>
+  <rect x="424" y="204" width="132" height="48" rx="24" fill="#192649"/>
+  <rect x="446" y="216" width="16" height="24" rx="8" fill="#38DFD5"/>
+  <path d="M440 230a14 14 0 0 0 28 0" fill="none" stroke="#38DFD5" stroke-width="3" stroke-linecap="round"/>
+  <path d="M454 244v6" stroke="#38DFD5" stroke-width="3" stroke-linecap="round"/>
+  <path d="M472 222c8 0 8 24 16 24s8-14 16-14" fill="none" stroke="#38DFD5" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+  <rect x="64" y="60" width="360" height="76" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="84" y="80" width="220" height="10" rx="5" fill="#E2E8F0"/>
+  <rect x="84" y="98" width="300" height="10" rx="5" fill="#E2E8F0"/>
+  <rect x="84" y="116" width="160" height="10" rx="5" fill="#E2E8F0"/>
+  <g stroke="#38DFD5" stroke-width="5" stroke-linecap="round">
+    <path d="M470 92v20"/>
+    <path d="M492 82v40"/>
+    <path d="M514 72v60"/>
+    <path d="M536 86v32"/>
+    <path d="M558 96v12"/>
+  </g>
+  <circle cx="514" cy="170" r="6" fill="#38DFD5"/>
+</svg>

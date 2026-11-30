@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "MIISHKA theme",
+    "description": "Overrides DSH theme tokens with the MIISHKA palette for light and dark modes.",
+    "detail": "docs/DETAIL.md"
+  }
+}

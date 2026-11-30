@@ -1,0 +1,4 @@
+# Registers miishka-dsh-tts-host.
+- insert:
+    - id: dsh-tts-host
+      name: 'miishka-dsh-tts-host'

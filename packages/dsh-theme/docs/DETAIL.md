@@ -1,0 +1,1 @@
+![MIISHKA theme](preview.svg)

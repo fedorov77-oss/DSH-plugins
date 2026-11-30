@@ -1,0 +1,4 @@
+# Registers miishka-dsh-image-standardizer.
+- insert:
+    - id: image-standardizer
+      name: 'miishka-dsh-image-standardizer'

@@ -1,0 +1,45 @@
+{
+  "name": "miishka-dsh-searxng-search",
+  "version": "1.0.0",
+  "description": "Registers a web search provider backed by a local SearXNG instance and points DSH web search at it. Requires SearXNG reachable at 127.0.0.1:8080 with format=json enabled.",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness"
+  ],
+  "license": "MIT",
+  "author": "Miishka",
+  "engines": {
+    "dsh": "^0.2.3-alpha.2"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "README.md",
+    "docs",
+    "locale",
+    "icon.svg",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://miishka-ai.ru",
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/miishka"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fedorov77-oss/DSH-plugins.git",
+    "directory": "packages/dsh-searxng-search"
+  }
+}
