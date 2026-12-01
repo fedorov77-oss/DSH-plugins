@@ -97,7 +97,7 @@ export function apply(ctx) {
         const url = new URL(req.url ?? '/', 'http://local')
         if (req.method === 'GET' && url.pathname === '/observer/projects') {
           const result = await runCore(['--projects'])
-          send(result.ok ? 200 : 500, result.ok ? result.data : { ok: false, error: result.error, code: result.code })
+          send(result.ok ? 200 : 500, result.ok ? { ok: true, ...result.data } : { ok: false, error: result.error, code: result.code })
           return
         }
         if (req.method === 'GET' && url.pathname === '/observer/history') {
