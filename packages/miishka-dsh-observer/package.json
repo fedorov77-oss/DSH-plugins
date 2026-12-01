@@ -1,0 +1,48 @@
+{
+  "name": "miishka-dsh-observer",
+  "version": "1.0.0",
+  "description": "Observer panel for DeepSeek Harness: project traffic lights and deterministic findings.",
+  "type": "module",
+  "license": "MIT",
+  "icon": "./icon.svg",
+  "homepage": "https://miishka-ai.ru",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fedorov77-oss/DSH-plugins.git",
+    "directory": "packages/miishka-dsh-observer"
+  },
+  "bugs": {
+    "url": "https://github.com/fedorov77-oss/DSH-plugins/issues"
+  },
+  "keywords": ["dsh-plugin", "projects", "status", "observer"],
+  "engines": {
+    "dsh": "^0.2.3-alpha.2"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

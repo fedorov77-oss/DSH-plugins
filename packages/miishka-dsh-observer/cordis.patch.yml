@@ -1,0 +1,4 @@
+# Observer: project traffic lights and deterministic findings.
+- insert:
+    - id: dsh-observer
+      name: miishka-dsh-observer

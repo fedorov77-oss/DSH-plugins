@@ -1,0 +1,14 @@
+# Шаблон STATUS.yaml. Кладётся в корень проекта рядом с документацией.
+# Обновляют люди и сессии; Наблюдатель только читает.
+project: Название проекта
+product: grey            # green · yellow · grey · paused
+spec: none               # ready · partial · none · not_needed
+owner: Имя
+ready:
+  - что уже готово
+left:
+  - что осталось
+next_step: один следующий шаг
+updated: 2026-12-01T10:30:00+03:00
+# Для spec=ready обязателен путь к файлу спеки:
+# spec_file: SPEC.md
