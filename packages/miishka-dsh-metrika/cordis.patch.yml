@@ -1,0 +1,17 @@
+# Metrika: view and agent tool over the Yandex Metrika stat API.
+- insert:
+    - id: dsh-metrika
+      name: miishka-dsh-metrika
+      config:
+        sites:
+          - id: miishka
+            title: miishka-ai.ru
+            counter: '114069523'
+          - id: fedorov
+            title: fedorovconsulting.ru
+            counter: null
+          - id: alena
+            title: сайт Алёны
+            counter: null
+        tokenFile: 'D:\Private\metrika_oauth.txt'
+        cacheSeconds: 300

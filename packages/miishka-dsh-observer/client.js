@@ -276,6 +276,7 @@ window.__ModuleLoader__.load({
           h('span', null, `покрытие ${report ? report.coverage : '—'}%`),
           h('span', null, report ? `файлов ${report.scannedFiles} из ${report.totalFiles}` : 'файлов —'),
           h('span', null, `время ${report ? report.seconds : '—'} с`),
+          h('span', null, report && report.counts && report.counts.external ? `внешних ссылок ${report.counts.external}` : null),
           h('span', null, 'точность: нет данных'),
           report && report.noise
             ? h('span', null, 'шум отфильтрован: ' + Object.entries(report.noise).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(' · '))

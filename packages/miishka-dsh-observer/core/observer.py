@@ -166,7 +166,9 @@ def link_candidate(text: str) -> bool:
             return False
     if text in PLACEHOLDERS or text.startswith("<") or text.endswith(">"):
         return False
-    if "*" in text or "..." in text or "…" in text:
+    if any(marker in text for marker in ("YYYY", "MM", "DD", "NN", "<", ">", "*", "?", "{{", "}}", "${", "__", "...")):
+        return False
+    if re.fullmatch(r"[\d\-]+", Path(text).stem) and Path(text).suffix.lower() not in LINK_EXT:
         return False
     if text.startswith(("http://", "https://", "#", "mailto:")):
         return False
@@ -249,6 +251,15 @@ def scan_documents(directory: Path, project: str, status_path: Path, global_inde
                 state, where = resolve_link(candidate, path, directory, tree_index)
                 if state == "OK":
                     continue
+                roots = [directory, *repo_roots(path)]
+                probe = Path(where) if where else (Path(candidate) if candidate.startswith("D:\\") else path.parent / candidate)
+                probe = Path(os.path.normpath(str(probe)))
+                inside = any(str(probe).lower().startswith(str(Path(os.path.normpath(str(root)))).lower()) for root in roots)
+                if not inside:
+                    findings.append(finding("external", "small", "Внешняя ссылка",
+                                            f"{candidate} → {where or 'вне проекта'}", f"{path}:{number}",
+                                            "Проверить вручную: путь вне проекта", project, target=candidate))
+                    continue
                 name = Path(candidate.replace("\\", "/")).name
                 severity = "critical" if name in CANONICAL else "medium"
                 title = "Ссылка ведёт на перемещённый файл" if state == "MOVED" else "Ссылка на несуществующий путь"
@@ -260,7 +271,9 @@ def scan_documents(directory: Path, project: str, status_path: Path, global_inde
                 findings.append(finding("open_question", "small", "Открытый вопрос без владельца и даты",
                                         stripped[:120], f"{path}:{number}", "Назначить владельца или закрыть",
                                         project, target=stripped[:80]))
-        if re.search(r"\(1\)\.|копия|copy\b", path.name, re.IGNORECASE) and "архив" not in str(path.parent).lower():
+        snapshots = {"site-versions", "an-01", "артефакты", "handoff", ".wiki-versions", "backup", "snapshots", "archive"}
+        in_snapshot = any(part.lower() in snapshots for part in path.parts)
+        if re.search(r"\(1\)\.|копия|copy\b", path.name, re.IGNORECASE) and not in_snapshot and "архив" not in str(path.parent).lower():
             findings.append(finding("moved_copy", "small", "Копия файла вне архива", path.name, str(path),
                                     "Перенести в архив версий", project, target=path.name))
 
@@ -285,6 +298,7 @@ def check_project(entry: dict, global_index: dict[str, list[str]] | None = None)
                         "projects.yaml:1", "Указать путь к проекту", project)], {"project": project, "dir": "", "exists": False}
     directory = Path(raw_dir)
     findings: list[dict] = []
+    noise = {rule["id"]: 0 for rule in RULES}
     info = {"project": project, "dir": str(directory), "exists": directory.exists()}
     if not directory.exists():
         findings.append(finding("project_missing", "critical", "Каталог проекта не найден",
@@ -348,13 +362,23 @@ def check_project(entry: dict, global_index: dict[str, list[str]] | None = None)
     if status and status_docs:
         doc = status_docs[0]
         try:
-            doc_text = doc.read_text(encoding="utf-8", errors="replace").lower()
+            doc_text = doc.read_text(encoding="utf-8", errors="replace")
+            lowered = doc_text.lower()
             product = str(status.get("product") or "")
-            conflict = (
-                (product == "paused" and ("актив" in doc_text or "в работе" in doc_text))
-                or (product == "green" and ("припаркован" in doc_text or "не начат" in doc_text))
-                or (product == "yellow" and "припаркован" in doc_text)
-            )
+            history = any(marker in lowered for marker in ("архив", "история", "был припаркован"))
+            match = re.search(r"^\s*product:\s*(green|yellow|grey|paused)\s*$", doc_text, re.IGNORECASE | re.MULTILINE)
+            if not match:
+                match = re.search(r"^\s*Статус:\s*(активный|припаркован|не начат|в работе)\s*$", doc_text, re.IGNORECASE | re.MULTILINE)
+            doc_product = ""
+            if match:
+                raw = match.group(1).lower()
+                doc_product = {"активный": "yellow", "в работе": "yellow", "припаркован": "paused",
+                               "не начат": "grey"}.get(raw, raw)
+            if not doc_product:
+                noise["dual_status"] += 1
+                conflict = False
+            else:
+                conflict = (not history) and doc_product != product
             if conflict:
                 findings.append(finding("dual_status", "medium", "Два статус-файла описывают проект по-разному",
                                         f"STATUS.yaml: {product}; {doc.name}: другое состояние",
@@ -369,8 +393,10 @@ def check_project(entry: dict, global_index: dict[str, list[str]] | None = None)
         findings.append(finding("glossary", "small", "Имя проекта вне глоссария", project, f"{glossary}:1",
                                 "Добавить термин в глоссарий", project, target=project))
 
-    doc_findings, noise, meta = scan_documents(directory, project, status_path, global_index)
+    doc_findings, doc_noise, meta = scan_documents(directory, project, status_path, global_index)
     findings.extend(doc_findings)
+    for key, value in doc_noise.items():
+        noise[key] = noise.get(key, 0) + value
     info.update(meta)
     info["noise"] = noise
 
@@ -380,6 +406,29 @@ def check_project(entry: dict, global_index: dict[str, list[str]] | None = None)
             continue
         unique.setdefault((item["rule"], item["title"], item["source"], item["target"]), item)
     return list(unique.values()), info
+
+
+def reclassify_external(findings: list[dict], projects: list[dict]) -> tuple[list[dict], list[dict]]:
+    dirs = [str(Path(item["dir"])).lower() for item in projects if item.get("dir")]
+    defects, external = [], []
+    for item in findings:
+        if item["rule"] != "dead_link":
+            defects.append(item)
+            continue
+        target = item["target"]
+        probe = ""
+        if target.startswith("D:\\"):
+            probe = os.path.normpath(target)
+        elif target.startswith(("./", "../")):
+            source = item["source"].rsplit(":", 1)[0]
+            probe = os.path.normpath(os.path.join(os.path.dirname(source), target))
+        if probe and not any(probe.lower().startswith(root) for root in dirs):
+            item = {**item, "rule": "external", "severity": "small", "title": "Внешняя ссылка",
+                    "action": "Проверить вручную: путь вне проекта"}
+            external.append(item)
+        else:
+            defects.append(item)
+    return defects, external
 
 
 def collect() -> dict:
@@ -406,8 +455,21 @@ def collect() -> dict:
             noise[key] = noise.get(key, 0) + value
     order = {"critical": 0, "medium": 1, "small": 2}
     findings.sort(key=lambda item: (order.get(item["severity"], 3), item["project"], item["rule"]))
+    findings, moved = reclassify_external(findings, projects)
+    seen: set[tuple[str, str]] = set()
+    deduped = []
+    for item in findings:
+        key = (item["rule"], item["target"])
+        if key in seen:
+            continue
+        seen.add(key)
+        deduped.append(item)
+    findings = deduped
+    external = [item for item in findings if item["rule"] == "external"] + moved
+    findings = [item for item in findings if item["rule"] != "external"]
     counts = {
         "total": len(findings),
+        "external": len(external),
         "deterministic": sum(1 for f in findings if f["kind"] == "Д"),
         "expert": sum(1 for f in findings if f["kind"] == "Э"),
         "critical": sum(1 for f in findings if f["severity"] == "critical"),
@@ -425,6 +487,7 @@ def collect() -> dict:
         "tokens": 0,
         "projects": projects,
         "findings": findings,
+        "externalLinks": external,
         "counts": counts,
         "byRule": by_rule,
         "noise": noise,
@@ -480,6 +543,12 @@ def to_markdown(data: dict) -> str:
         lines.append(f"| {item['kind']} | {item['rule']} | **{item['title']}** — {item['detail']} | `{item['source']}` | {item['action']} |")
     if not data["findings"]:
         lines.append("| — | — | находок нет | — | — |")
+    lines += ["", "## Внешние ссылки", "", "| Ссылка | Источник |", "|---|---|"]
+    if data.get("externalLinks"):
+        for item in data["externalLinks"]:
+            lines.append(f"| `{item['target']}` | `{item['source']}` |")
+    else:
+        lines.append("| — | нет |")
     lines += ["", "## Отфильтровано как шум", "", "| Правило | Отброшено |", "|---|---|"]
     for rule in data["rules"]:
         count = data["noise"].get(rule["id"], 0)
