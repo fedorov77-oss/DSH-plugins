@@ -156,13 +156,24 @@ window.__ModuleLoader__.load({
                   ['Дадата', today.counters && today.counters.dadata && today.counters.dadata.used !== null
                     ? `${today.counters.dadata.used} / ${today.counters.dadata.limit}`
                     : '—', 'локальный счётчик'],
-                ].map(([label, value, hint]) => h('div', {
-                  key: label,
-                  style: { border: '1px solid var(--dsw-alias-border-l1, #e2e8f0)', borderRadius: 10, padding: '8px 10px' },
-                },
-                  h('div', { style: { ...muted, fontSize: 10 } }, String(label).toUpperCase()),
-                  h('div', { style: { fontSize: 18, fontWeight: 700 } }, String(value)),
-                  h('div', { style: { ...muted, fontSize: 10 } }, hint))))
+                ].map(([label, value, hint]) => {
+                  const counters = today.counters || {};
+                  const low = (label === 'Checko' && counters.checko && counters.checko.used !== null)
+                    ? (counters.checko.limit - counters.checko.used) < 10
+                    : (label === 'Дадата' && counters.dadata && counters.dadata.used !== null)
+                      ? (counters.dadata.limit - counters.dadata.used) < 500
+                      : false;
+                  return h('div', {
+                    key: label,
+                    style: {
+                      border: '1px solid ' + (low ? '#dc2626' : 'var(--dsw-alias-border-l1, #e2e8f0)'),
+                      borderRadius: 10, padding: '8px 10px',
+                    },
+                  },
+                    h('div', { style: { ...muted, fontSize: 10 } }, String(label).toUpperCase()),
+                    h('div', { style: { fontSize: 18, fontWeight: 700, color: low ? '#dc2626' : undefined } }, String(value)),
+                    h('div', { style: { ...muted, fontSize: 10 } }, hint));
+                }))
             : null),
         h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 } },
           [['all', `всего ${counts.all}`], ['nospec', `без спеки ${counts.nospec}`], ['work', `в работе ${counts.work}`],

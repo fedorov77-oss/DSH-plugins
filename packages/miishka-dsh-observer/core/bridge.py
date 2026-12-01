@@ -125,7 +125,7 @@ def usage_counters() -> dict:
         pass
 
     dadata = {"used": None, "limit": 10000, "date": None}
-    counter = Path(r"D:\Досье МИИШКА\data\dadata_usage.json")
+    counter = Path(r"D:\Досье МИИШКА\04_DEV\data\dadata_usage.json")
     try:
         if counter.exists():
             data = json.loads(counter.read_text(encoding="utf-8"))
