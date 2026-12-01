@@ -148,7 +148,14 @@ window.__ModuleLoader__.load({
                   ['Новых файлов', today.newFiles === null ? '—' : today.newFiles, 'в library и проектах'],
                   ['Находок', today.findings === null ? '—' : today.findings, `отфильтровано ${today.noise ?? '—'}`],
                   ['Проектов в норме', today.projectsTotal ? `${today.projectsOk} из ${today.projectsTotal}` : '—', 'зелёный статус'],
-                  ['Расход', today.rub === null || today.rub === undefined ? '—' : today.rub.toFixed(2) + ' ₽', 'за день'],
+                  ['Расход', today.rub === null || today.rub === undefined ? '—' : today.rub.toFixed(2) + ' ₽', 'по прайсу'],
+                  ['Checko', today.counters && today.counters.checko && today.counters.checko.used !== null
+                    ? `${today.counters.checko.used} / ${today.counters.checko.limit}`
+                    : '—',
+                    (today.counters && today.counters.checko ? (today.counters.checko.source || '') : '') || 'нет данных'],
+                  ['Дадата', today.counters && today.counters.dadata && today.counters.dadata.used !== null
+                    ? `${today.counters.dadata.used} / ${today.counters.dadata.limit}`
+                    : '—', 'локальный счётчик'],
                 ].map(([label, value, hint]) => h('div', {
                   key: label,
                   style: { border: '1px solid var(--dsw-alias-border-l1, #e2e8f0)', borderRadius: 10, padding: '8px 10px' },

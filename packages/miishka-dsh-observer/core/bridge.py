@@ -95,6 +95,52 @@ def today_stats() -> dict:
     return value
 
 
+USAGE_CACHE = {"at": 0, "value": None}
+
+
+def usage_counters() -> dict:
+    now = observer.time.time()
+    if USAGE_CACHE["value"] and now - USAGE_CACHE["at"] < 60:
+        return USAGE_CACHE["value"]
+    checko = {"used": None, "limit": 100, "balance": None, "source": None}
+    product = Path(r"D:\Projects\BDdeepseek\data\checko_last_meta.json")
+    scout = Path(r"D:\Temp\checko_cache.json")
+    try:
+        if product.exists():
+            data = json.loads(product.read_text(encoding="utf-8"))
+            meta = data.get("meta") or data
+            checko.update({"used": meta.get("today_request_count"), "balance": meta.get("balance"),
+                           "source": "конвейер"})
+        elif scout.exists():
+            data = json.loads(scout.read_text(encoding="utf-8"))
+            last = None
+            for value in data.values():
+                meta = value.get("meta") or {}
+                if meta.get("today_request_count") is not None:
+                    last = meta
+            if last:
+                checko.update({"used": last.get("today_request_count"), "balance": last.get("balance"),
+                               "source": "данные разведки"})
+    except Exception:
+        pass
+
+    dadata = {"used": None, "limit": 10000, "date": None}
+    counter = Path(r"D:\Досье МИИШКА\data\dadata_usage.json")
+    try:
+        if counter.exists():
+            data = json.loads(counter.read_text(encoding="utf-8"))
+            today = observer.datetime.now().astimezone().date().isoformat()
+            if data.get("date") == today:
+                dadata.update({"used": data.get("count"), "date": data.get("date")})
+    except Exception:
+        pass
+
+    value = {"at": observer.now_iso(), "checko": checko, "dadata": dadata}
+    USAGE_CACHE["at"] = now
+    USAGE_CACHE["value"] = value
+    return value
+
+
 class Handler(BaseHTTPRequestHandler):
     def _json(self, status: int, payload: dict) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -111,6 +157,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if url.path == "/health":
                 self._json(200, {"ok": True})
+                return
+            if url.path == "/usage-counters":
+                self._json(200, {"ok": True, **usage_counters()})
                 return
             if url.path == "/today":
                 self._json(200, {"ok": True, **today_stats()})

@@ -114,7 +114,14 @@ export function apply(ctx) {
           } catch {
             rub = null
           }
-          send(200, { ...result.data, rub })
+          let counters = null
+          try {
+            const extra = await bridgeGet('/usage-counters')
+            if (extra) counters = extra.data
+          } catch {
+            counters = null
+          }
+          send(200, { ...result.data, rub, counters })
           return
         }
         if (req.method === 'GET' && url.pathname === '/observer/history') {
