@@ -30,8 +30,10 @@ HOME = Path(os.environ.get("USERPROFILE") or Path.home())
 REGISTRY = Path(os.environ.get("OBSERVER_REGISTRY") or r"D:\Tools\Observer\projects.yaml")
 REPORTS = Path(os.environ.get("OBSERVER_REPORTS") or r"D:\Projects\miishka-redesign\library\personal_reports")
 STALE_COMMIT_DAYS = 3
-MAX_FINDINGS_PER_PROJECT = 20
-SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "dist", "build", "__pycache__", ".next", ".cache"}
+MAX_SCAN_FILES_PER_PROJECT = 400
+SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "dist", "build", "__pycache__", ".next", ".cache",
+             "tmp", "rt_shot", "_backup", "output", "data", "shots", "pulse_schema.jpg", ".edge-profile",
+             "personal_reports", "node_modules"}
 TEXT_EXT = {".md", ".txt", ".yaml", ".yml", ".json", ".py", ".ts", ".tsx", ".js", ".ps1"}
 
 
@@ -101,8 +103,9 @@ def validate_status(status: dict) -> list[str]:
     return problems
 
 
-def finding(kind: str, severity: str, title: str, detail: str, source: str, action: str, project: str) -> dict:
+def finding(rule: str, kind: str, severity: str, title: str, detail: str, source: str, action: str, project: str) -> dict:
     return {
+        "rule": rule,
         "kind": kind,
         "severity": severity,
         "title": title,
@@ -119,7 +122,7 @@ def iter_text_files(directory: Path, limit: int = 400):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not d.startswith(".")]
         for name in files:
             path = Path(root) / name
-            if path.suffix.lower() not in TEXT_EXT:
+            if path.suffix.lower() not in TEXT_EXT or name.startswith("observer_"):
                 continue
             try:
                 if path.stat().st_size > 1_000_000:
@@ -136,7 +139,7 @@ def check_project(entry: dict) -> tuple[list[dict], dict]:
     project = entry.get("project") or entry.get("name") or "?"
     raw_dir = (entry.get("dir") or "").strip()
     if not raw_dir:
-        return [finding("Д", "medium", "Каталог проекта не указан",
+        return [finding("Д8", "Д", "medium", "Каталог проекта не указан",
                         "В реестре пустой dir", "projects.yaml:1",
                         "Указать путь к проекту", project)], {"project": project, "dir": "", "exists": False}
     directory = Path(raw_dir)
@@ -144,7 +147,7 @@ def check_project(entry: dict) -> tuple[list[dict], dict]:
     info = {"project": project, "dir": str(directory), "exists": directory.exists()}
 
     if not directory.exists():
-        findings.append(finding("Д", "critical", "Каталог проекта не найден",
+        findings.append(finding("Д8", "Д", "critical", "Каталог проекта не найден",
                                 f"В реестре указан путь {directory}", "projects.yaml:1",
                                 "Исправить путь в реестре", project))
         return findings, info
@@ -154,11 +157,11 @@ def check_project(entry: dict) -> tuple[list[dict], dict]:
     info["status"] = status or {}
     info["statusProblems"] = status_errors
     for problem in status_errors:
-        findings.append(finding("Д", "medium", "Статус проекта не читается", problem,
+        findings.append(finding("Д2", "Д", "medium", "Статус проекта не читается", problem,
                                 f"{status_path}:1", "Создать или исправить STATUS.yaml", project))
     if status:
         for problem in validate_status(status):
-            findings.append(finding("Д", "medium", "STATUS.yaml нарушает схему", problem,
+            findings.append(finding("Д3", "Д", "medium", "STATUS.yaml нарушает схему", problem,
                                     f"{status_path}:1", "Исправить поле в STATUS.yaml", project))
 
     last_commit = run_git(directory, "log", "-1", "--format=%cI")
@@ -171,7 +174,7 @@ def check_project(entry: dict) -> tuple[list[dict], dict]:
             if updated_dt.tzinfo is None:
                 updated_dt = updated_dt.astimezone()
             if committed.timestamp() > updated_dt.timestamp() + 86400:
-                findings.append(finding("Д", "medium", "Статус противоречит активности",
+                findings.append(finding("Д4", "Д", "medium", "Статус противоречит активности",
                                         f"STATUS.yaml обновлён {updated_dt.date()}, коммит {committed.date()}",
                                         f"{status_path}:1", "Обновить статус или объяснить изменения", project))
         except Exception:
@@ -190,7 +193,7 @@ def check_project(entry: dict) -> tuple[list[dict], dict]:
             except OSError:
                 continue
         if oldest and (time.time() - oldest) > STALE_COMMIT_DAYS * 86400:
-            findings.append(finding("Д", "critical", "Незакоммиченные изменения старше 3 суток",
+            findings.append(finding("Д5", "Д", "critical", "Незакоммиченные изменения старше 3 суток",
                                     f"{len(lines)} файлов ждут коммита", f"{directory} · git status",
                                     "Закоммитить или осознанно отложить", project))
 
@@ -198,12 +201,18 @@ def check_project(entry: dict) -> tuple[list[dict], dict]:
     if (status or {}).get("spec") == "ready" and spec_file:
         spec_path = Path(spec_file) if Path(spec_file).is_absolute() else directory / spec_file
         if not spec_path.exists():
-            findings.append(finding("Д", "critical", "Спека помечена готовой, но файла нет",
+            findings.append(finding("Д6", "Д", "critical", "Спека помечена готовой, но файла нет",
                                     f"spec=ready, spec_file={spec_file}", f"{status_path}:1",
                                     "Найти спеку или вернуть spec=partial", project))
 
     seen_headings: dict[str, list[str]] = {}
+    total_files = 0
+    for _root, _dirs, _files in os.walk(directory):
+        _dirs[:] = [d for d in _dirs if d not in SKIP_DIRS and not d.startswith(".")]
+        total_files += sum(1 for name in _files if Path(name).suffix.lower() in TEXT_EXT and not name.startswith("observer_"))
+    scanned = 0
     for path in iter_text_files(directory):
+        scanned += 1
         try:
             text = path.read_text(encoding="utf-8", errors="replace")
         except OSError:
@@ -213,46 +222,69 @@ def check_project(entry: dict) -> tuple[list[dict], dict]:
             if line.startswith("#"):
                 key = line.strip()
                 seen_headings.setdefault(str(path), {}).setdefault(key, []).append(number)
+            if path.suffix.lower() not in {".md", ".html", ".htm"}:
+                continue
             for match in re.finditer(r"\[[^\]]+\]\(([^)]+)\)", line):
                 target = match.group(1).split(" ")[0]
                 if target.startswith(("http://", "https://", "#", "mailto:")):
                     continue
                 candidates = [(path.parent / target).resolve(), (directory / target).resolve(), (REGISTRY.parent / target).resolve()]
                 if not any(candidate.exists() for candidate in candidates):
-                    findings.append(finding("Д", "medium", "Ссылка на несуществующий путь",
+                    findings.append(finding("Д7", "Д", "medium", "Ссылка на несуществующий путь",
                                             target, f"{path}:{number}", "Исправить путь или удалить ссылку", project))
             if re.search(r"\(1\)\.|копия|copy\b", path.name, re.IGNORECASE) and "архив" not in str(path.parent).lower():
-                findings.append(finding("Д", "small", "Копия файла вне архива",
+                findings.append(finding("Д9", "Д", "small", "Копия файла вне архива",
                                         path.name, str(path), "Перенести в архив версий", project))
                 break
             if re.match(r"^\s*[-*]\s*(\[ \])?\s*уточнить", line, re.IGNORECASE) and "@" not in line and not re.search(r"\d{2}\.\d{2}", line):
-                findings.append(finding("Э", "small", "Открытый вопрос без владельца и даты",
+                findings.append(finding("Э1", "Э", "small", "Открытый вопрос без владельца и даты",
                                         line.strip()[:120], f"{path}:{number}", "Назначить владельца или закрыть", project))
-        if len(findings) > MAX_FINDINGS_PER_PROJECT:
+        if scanned >= MAX_SCAN_FILES_PER_PROJECT:
             break
 
     for file_path, headings in seen_headings.items():
         for heading, numbers in headings.items():
             if len(numbers) > 1:
-                findings.append(finding("Д", "small", "Дубль заголовка внутри файла",
+                findings.append(finding("Д8", "Д", "small", "Дубль заголовка внутри файла",
                                         f"{heading} встречается {len(numbers)} раз",
                                         f"{file_path}:{numbers[0]}",
                                         "Переименовать или объединить разделы", project))
+
+    status_docs = [doc for doc in directory.glob("STATUS*.md") if doc.is_file()]
+    if status and status_docs:
+        doc = status_docs[0]
+        try:
+            doc_text = doc.read_text(encoding="utf-8", errors="replace").lower()
+            product = str(status.get("product") or "")
+            conflict = (
+                (product == "paused" and ("актив" in doc_text or "в работе" in doc_text))
+                or (product == "green" and ("припаркован" in doc_text or "не начат" in doc_text))
+                or (product == "yellow" and "припаркован" in doc_text)
+            )
+            if conflict:
+                findings.append(finding("Э2", "Э", "medium", "Два статус-файла описывают проект по-разному",
+                                        f"STATUS.yaml: {product}; {doc.name}: другое состояние",
+                                        f"{status_path}:1 · {doc}:1", "Свести к одной формулировке", project))
+        except OSError:
+            pass
 
     glossary_raw = entry.get("glossary")
     glossary = Path(glossary_raw) if glossary_raw else None
     if glossary and glossary.is_file():
         glossary_text = glossary.read_text(encoding="utf-8", errors="replace")
         if project not in glossary_text:
-            findings.append(finding("Д", "small", "Имя проекта вне глоссария",
+            findings.append(finding("Д10", "Д", "small", "Имя проекта вне глоссария",
                                     project, f"{glossary}:1", "Добавить термин в глоссарий", project))
 
     unique = {}
     for item in findings:
         if not item.get("source") or not item.get("action"):
             continue
-        unique.setdefault((item["kind"], item["title"], item["source"]), item)
-    findings = list(unique.values())[:MAX_FINDINGS_PER_PROJECT]
+        unique.setdefault((item["rule"], item["kind"], item["title"], item["source"]), item)
+    findings = list(unique.values())
+    info["scannedFiles"] = scanned
+    info["totalFiles"] = total_files
+    info["limitHit"] = total_files > MAX_SCAN_FILES_PER_PROJECT
     return findings, info
 
 
@@ -293,6 +325,8 @@ def collect() -> dict:
         findings.extend(project_findings)
     order = {"critical": 0, "medium": 1, "small": 2}
     findings.sort(key=lambda item: (order.get(item["severity"], 3), item["project"], item["title"]))
+    scanned_total = sum(item.get("scannedFiles", 0) for item in projects)
+    files_total = sum(item.get("totalFiles", 0) for item in projects)
     counts = {
         "total": len(findings),
         "deterministic": sum(1 for f in findings if f["kind"] == "Д"),
@@ -309,7 +343,9 @@ def collect() -> dict:
         "findings": findings,
         "counts": counts,
         "rules": len(RULES),
-        "coverage": round(100 * len(RULES) / len(RULES)),
+        "scannedFiles": scanned_total,
+        "totalFiles": files_total,
+        "coverage": round(100 * scanned_total / files_total) if files_total else 100,
     }
 
 

@@ -1,45 +1,38 @@
-# Реестр проектов для Наблюдателя.
-# Пути и статус-файлы уточняются 02.12.2026: у части проектов стоит todo: true.
+# Реестр проектов для Наблюдателя. Пути сверены с PROJECT_MAP 01.12.2026.
 projects:
-  - project: Пульт
-    dir: D:\Projects\Пульт МИИШКА
-    owner: Михаил
-    todo: true
-  - project: Пульс
-    dir: D:\Projects\pulse-loyalty-package
-    owner: Михаил
-  - project: Досье
-    dir: D:\Досье МИИШКА
-    owner: Михаил
-    todo: true
-  - project: Плагин вложений
-    dir: D:\Projects\BDdeepseek\dsh-docs
-    owner: разработчик
-  - project: Наблюдатель
-    dir: D:\Tools\Observer
-    owner: разработчик
-  - project: Документы 24
-    dir: D:\Projects\BDdeepseek\documents24
-    owner: Михаил
-    todo: true
-  - project: MIISHKA Radar
-    dir: D:\Projects\miishka-radar
-    owner: Михаил
-  - project: DSH Миишка
-    dir: D:\Projects\miishka-dsh-plugins
-    owner: Михаил
-  - project: Сайт МИИШКА
-    dir: D:\Projects\miishka-redesign
-    owner: Михаил
-  - project: Fedorov Consulting
-    dir: ""
-    owner: Михаил
-    todo: true
-  - project: Сайт Алёны
-    dir: ""
-    owner: Алёна
-    todo: true
-  - project: Гитарный Батл
-    dir: ""
-    owner: ""
-    todo: true
+- project: Пульт
+  dir: D:\Projects\miishka-redesign\library\projects\miishka
+  owner: Михаил
+- project: Пульс
+  dir: D:\Projects\miishka-redesign\library\projects\loyalty-product
+  owner: Михаил
+- project: Досье
+  dir: D:\Досье МИИШКА
+  owner: Михаил
+- project: MIISHKA Radar
+  dir: D:\Projects\miishka-radar
+  owner: Михаил
+- project: DSH Миишка
+  dir: D:\Projects\BDdeepseek
+  owner: Михаил
+- project: Документы 24
+  dir: D:\Projects\miishka-redesign\00_input\templates\docs24
+  owner: Михаил
+- project: Сайт МИИШКА
+  dir: D:\Projects\miishka-redesign\04_build\site
+  owner: Михаил
+- project: Fedorov Consulting
+  dir: D:\FedorovConsulting
+  owner: Михаил
+- project: Сайт Алёны
+  dir: D:\Ивент агентство\сайт Алена
+  owner: Алёна
+- project: Гитарный Батл
+  dir: D:\Гитарный Батл
+  owner: Михаил
+- project: Плагин вложений
+  dir: D:\Projects\BDdeepseek\dsh-docs
+  owner: разработчик
+- project: Наблюдатель
+  dir: D:\Tools\Observer
+  owner: разработчик

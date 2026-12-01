@@ -173,6 +173,7 @@ window.__ModuleLoader__.load({
                   h('span', { style: { color: item.kind === 'Д' ? '#2563eb' : '#d97706', marginRight: 4 } }, item.kind), item.title))
               : h('div', { style: { ...muted, fontSize: 12 } }, 'нет')),
           h('div', null, h('div', { style: { ...muted, fontSize: 11, marginBottom: 4 } }, 'СЛЕДУЮЩИЙ ШАГ'),
+            current.limitHit ? h('div', { style: { ...muted, fontSize: 11 } }, `файлов ${current.scannedFiles} из ${current.totalFiles} — упёрлись в лимит`) : null,
             h('div', { style: { fontSize: 12 } }, current.next_step || '—'))) : null,
         h('div', { style: { ...muted, fontSize: 11, marginTop: 12 } }, 'Клик по строке раскрывает детализацию · двойной клик открывает STATUS.yaml'),
         modal ? h('div', {
@@ -251,13 +252,15 @@ window.__ModuleLoader__.load({
               h('th', { style: cell }, 'ИСТОЧНИК'), h('th', { style: cell }, 'ЧТО СДЕЛАТЬ'))),
             h('tbody', null, visible.length
               ? visible.map((item) => h('tr', { key: item.kind + item.title + item.source, style: { borderTop: '1px solid var(--dsw-alias-border-l1, #e2e8f0)' } },
-                  h('td', { style: cell }, h('span', {
-                    style: {
-                      display: 'inline-block', padding: '1px 6px', borderRadius: 6, fontSize: 11,
-                      background: item.kind === 'Д' ? 'rgba(37,99,235,0.15)' : 'rgba(217,119,6,0.15)',
-                      color: item.kind === 'Д' ? '#1d4ed8' : '#b45309',
-                    },
-                  }, item.kind)),
+                  h('td', { style: cell },
+                    h('span', {
+                      style: {
+                        display: 'inline-block', padding: '1px 6px', borderRadius: 6, fontSize: 11, marginRight: 6,
+                        background: item.kind === 'Д' ? 'rgba(37,99,235,0.15)' : 'rgba(217,119,6,0.15)',
+                        color: item.kind === 'Д' ? '#1d4ed8' : '#b45309',
+                      },
+                    }, item.kind),
+                    h('span', { style: { ...muted, fontSize: 10, fontFamily: 'ui-monospace, Consolas, monospace' } }, item.rule || '')),
                   h('td', { style: { padding: '6px 10px 6px 0' } },
                     h('div', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
                       h('span', { style: { width: 3, height: 16, borderRadius: 2, background: SEVERITY[item.severity] || '#94a3b8' } }),
@@ -266,8 +269,9 @@ window.__ModuleLoader__.load({
                   h('td', { style: { ...cell, fontFamily: 'ui-monospace, Consolas, monospace', fontSize: 11 } }, item.source),
                   h('td', { style: cell }, item.action)))
               : h('tr', null, h('td', { style: { ...cell, ...muted } }, 'Находок нет.'))))),
-        h('div', { style: { ...muted, fontSize: 11, marginTop: 12, display: 'flex', gap: 18 } },
+        h('div', { style: { ...muted, fontSize: 11, marginTop: 12, display: 'flex', gap: 18, flexWrap: 'wrap' } },
           h('span', null, `покрытие ${report ? report.coverage : '—'}%`),
+          h('span', null, report ? `файлов ${report.scannedFiles} из ${report.totalFiles}` : 'файлов —'),
           h('span', null, `время ${report ? report.seconds : '—'} с`),
           h('span', null, 'точность: нет данных'),
           h('span', null, 'шум: нет данных')));
