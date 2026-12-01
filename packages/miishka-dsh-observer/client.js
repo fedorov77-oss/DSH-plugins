@@ -265,7 +265,10 @@ window.__ModuleLoader__.load({
                     h('div', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
                       h('span', { style: { width: 3, height: 16, borderRadius: 2, background: SEVERITY[item.severity] || '#94a3b8' } }),
                       h('span', { style: { fontWeight: 600 } }, item.title)),
-                    h('div', { style: { ...muted, fontSize: 11 } }, item.detail)),
+                    h('div', { style: { ...muted, fontSize: 11 } }, item.detail),
+                    item.target && item.target !== item.detail
+                      ? h('div', { style: { ...muted, fontSize: 10, fontFamily: 'ui-monospace, Consolas, monospace' } }, item.target)
+                      : null),
                   h('td', { style: { ...cell, fontFamily: 'ui-monospace, Consolas, monospace', fontSize: 11 } }, item.source),
                   h('td', { style: cell }, item.action)))
               : h('tr', null, h('td', { style: { ...cell, ...muted } }, 'Находок нет.'))))),
@@ -274,7 +277,12 @@ window.__ModuleLoader__.load({
           h('span', null, report ? `файлов ${report.scannedFiles} из ${report.totalFiles}` : 'файлов —'),
           h('span', null, `время ${report ? report.seconds : '—'} с`),
           h('span', null, 'точность: нет данных'),
-          h('span', null, 'шум: нет данных')));
+          report && report.noise
+            ? h('span', null, 'шум отфильтрован: ' + Object.entries(report.noise).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(' · '))
+            : null,
+          report && report.disabledRules && report.disabledRules.length
+            ? h('span', null, 'отключено: ' + report.disabledRules.map((rule) => rule.id).join(', '))
+            : null));
     }
 
     return {
