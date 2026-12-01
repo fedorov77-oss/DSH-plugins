@@ -20,6 +20,81 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import observer  # noqa: E402
 
 
+TODAY_CACHE = {"at": 0, "value": None}
+
+
+def git_today(directory: Path) -> dict:
+    import subprocess
+    since = observer.datetime.now().astimezone().strftime("%Y-%m-%d 00:00")
+    def run(args):
+        try:
+            out = subprocess.run(["git", "-C", str(directory), *args], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
+            return out.stdout if out.returncode == 0 else ""
+        except Exception:
+            return ""
+    log = run(["log", f"--since={since}", "--format=@@%an", "--name-only"])
+    commits = 0
+    authors: dict[str, int] = {}
+    files: set[str] = set()
+    for line in log.splitlines():
+        if line.startswith("@@"):
+            commits += 1
+            authors[line[2:].strip()] = authors.get(line[2:].strip(), 0) + 1
+        elif line.strip():
+            files.add(line.strip())
+    added = run(["log", f"--since={since}", "--diff-filter=A", "--name-only", "--format="])
+    new_files = len({line.strip() for line in added.splitlines() if line.strip()})
+    return {"commits": commits, "authors": authors, "files": len(files), "newFiles": new_files}
+
+
+def today_stats() -> dict:
+    now = observer.time.time()
+    if TODAY_CACHE["value"] and now - TODAY_CACHE["at"] < 60:
+        return TODAY_CACHE["value"]
+    registry = observer.load_registry()
+    totals = {"commits": 0, "files": 0, "newFiles": 0}
+    mine = 0
+    for entry in registry:
+        raw = (entry.get("dir") or "").strip()
+        if not raw or not (Path(raw) / ".git").exists():
+            continue
+        data = git_today(Path(raw))
+        totals["commits"] += data["commits"]
+        totals["files"] += data["files"]
+        totals["newFiles"] += data["newFiles"]
+        for author, count in data["authors"].items():
+            lowered = author.lower()
+            if "михаил" in lowered or "michail" in lowered or "fedorov" in lowered:
+                mine += count
+    reports = sorted(observer.REPORTS.glob("observer_*.json"))
+    findings = None
+    noise = None
+    if reports:
+        try:
+            data = json.loads(reports[-1].read_text(encoding="utf-8"))
+            findings = data.get("counts", {}).get("total")
+            noise = sum((data.get("noise") or {}).values())
+        except Exception:
+            pass
+    rows = observer.projects_view()["projects"]
+    ok = sum(1 for row in rows if row.get("product") == "green")
+    value = {
+        "at": observer.now_iso(),
+        "commits": totals["commits"],
+        "mine": mine,
+        "others": totals["commits"] - mine,
+        "files": totals["files"],
+        "newFiles": totals["newFiles"],
+        "findings": findings,
+        "noise": noise,
+        "projectsOk": ok,
+        "projectsTotal": len(rows),
+    }
+    TODAY_CACHE["at"] = now
+    TODAY_CACHE["value"] = value
+    return value
+
+
 class Handler(BaseHTTPRequestHandler):
     def _json(self, status: int, payload: dict) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -36,6 +111,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if url.path == "/health":
                 self._json(200, {"ok": True})
+                return
+            if url.path == "/today":
+                self._json(200, {"ok": True, **today_stats()})
                 return
             if url.path == "/projects":
                 self._json(200, observer.projects_view())

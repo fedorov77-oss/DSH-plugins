@@ -100,6 +100,23 @@ export function apply(ctx) {
           send(result.ok ? 200 : 500, result.ok ? { ok: true, ...result.data } : { ok: false, error: result.error, code: result.code })
           return
         }
+        if (req.method === 'GET' && url.pathname === '/observer/today') {
+          const result = await bridgeGet('/today')
+          if (!result) { send(500, { ok: false, error: 'мост не отвечает' }); return }
+          let rub = null
+          try {
+            const origin = ctx.webServer.getOrigin()
+            const response = await fetch(origin + '/usage-meter/report?days=1', { signal: AbortSignal.timeout(8000) })
+            if (response.ok) {
+              const data = await response.json()
+              rub = data && data.total ? data.total.rub ?? null : null
+            }
+          } catch {
+            rub = null
+          }
+          send(200, { ...result.data, rub })
+          return
+        }
         if (req.method === 'GET' && url.pathname === '/observer/history') {
           send(200, { ok: true, dates: reportDates().slice(0, 30) })
           return

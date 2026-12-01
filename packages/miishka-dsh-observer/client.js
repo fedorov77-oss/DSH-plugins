@@ -72,6 +72,8 @@ window.__ModuleLoader__.load({
       const [error, setError] = useState('');
       const [busy, setBusy] = useState(false);
       const [modal, setModal] = useState(null);
+      const [today, setToday] = useState(null);
+      const [todayOpen, setTodayOpen] = useState(false);
 
       const load = useCallback(async (forDate) => {
         setError('');
@@ -88,6 +90,10 @@ window.__ModuleLoader__.load({
       }, []);
 
       useEffect(() => { load(); }, [load]);
+
+      useEffect(() => {
+        api('/observer/today').then(({ data }) => { if (data.ok) setToday(data); }).catch(() => {});
+      }, []);
 
       const run = useCallback(async () => {
         setBusy(true);
@@ -129,6 +135,28 @@ window.__ModuleLoader__.load({
         h('div', { style: { ...muted, fontSize: 12, marginBottom: 10 } },
           'Источник: STATUS.yaml · отчёт observer_YYYY-MM-DD · сортировка «требует внимания»'),
         error ? h('div', { style: { padding: '8px 10px', borderRadius: 8, background: 'rgba(220,38,38,0.12)', color: '#b91c1c', marginBottom: 10 } }, error) : null,
+        h('div', { style: { marginBottom: 10 } },
+          h('button', {
+            type: 'button', onClick: () => setTodayOpen(!todayOpen),
+            style: { ...btn, fontWeight: 600, fontSize: 12 },
+          }, (todayOpen ? '▾ ' : '▸ ') + 'Сегодня'),
+          todayOpen && today
+            ? h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10, marginTop: 8 } },
+                [
+                  ['Коммитов', today.commits === null ? '—' : today.commits, `${today.mine ?? '—'} моих · ${today.others ?? '—'} других`],
+                  ['Файлов', today.files === null ? '—' : today.files, 'затронуто за день'],
+                  ['Новых файлов', today.newFiles === null ? '—' : today.newFiles, 'в library и проектах'],
+                  ['Находок', today.findings === null ? '—' : today.findings, `отфильтровано ${today.noise ?? '—'}`],
+                  ['Проектов в норме', today.projectsTotal ? `${today.projectsOk} из ${today.projectsTotal}` : '—', 'зелёный статус'],
+                  ['Расход', today.rub === null || today.rub === undefined ? '—' : today.rub.toFixed(2) + ' ₽', 'за день'],
+                ].map(([label, value, hint]) => h('div', {
+                  key: label,
+                  style: { border: '1px solid var(--dsw-alias-border-l1, #e2e8f0)', borderRadius: 10, padding: '8px 10px' },
+                },
+                  h('div', { style: { ...muted, fontSize: 10 } }, String(label).toUpperCase()),
+                  h('div', { style: { fontSize: 18, fontWeight: 700 } }, String(value)),
+                  h('div', { style: { ...muted, fontSize: 10 } }, hint))))
+            : null),
         h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 } },
           [['all', `всего ${counts.all}`], ['nospec', `без спеки ${counts.nospec}`], ['work', `в работе ${counts.work}`],
             ['ready', `готовы к передаче ${counts.ready}`], ['paused', `припаркован ${counts.paused}`]]
