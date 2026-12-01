@@ -15,9 +15,19 @@
     "url": "https://github.com/fedorov77-oss/DSH-plugins/issues"
   },
   "funding": [
-    { "type": "individual", "url": "https://miishka-ai.ru" }
+    {
+      "type": "individual",
+      "url": "https://miishka-ai.ru"
+    }
   ],
-  "keywords": ["dsh-plugin", "documents", "docx", "pdf", "xlsx", "ocr"],
+  "keywords": [
+    "dsh-plugin",
+    "documents",
+    "docx",
+    "pdf",
+    "xlsx",
+    "ocr"
+  ],
   "engines": {
     "dsh": "^0.2.3-alpha.2"
   },
