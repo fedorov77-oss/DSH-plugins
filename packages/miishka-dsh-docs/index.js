@@ -17,7 +17,23 @@ const PYTHON = process.env.DSH_DOCS_PYTHON
 export const name = 'miishka-dsh-docs'
 export const inject = ['tools']
 
-function runWorker(command, target, flags = {}) {
+const BRIDGE = process.env.DSH_DOCS_BRIDGE || 'http://127.0.0.1:8096'
+
+async function bridgeCall(command, target, flags = {}) {
+  try {
+    const response = await fetch(`${BRIDGE}/${command}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ target, to: flags.to, lang: flags.lang }),
+      signal: AbortSignal.timeout(180000),
+    })
+    return await response.json()
+  } catch {
+    return null
+  }
+}
+
+function spawnWorker(command, target, flags = {}) {
   return new Promise((resolve) => {
     const args = [WORKER, command, target]
     for (const [key, value] of Object.entries(flags)) {
@@ -38,6 +54,12 @@ function runWorker(command, target, flags = {}) {
       }
     })
   })
+}
+
+async function runWorker(command, target, flags = {}) {
+  const viaBridge = await bridgeCall(command, target, flags)
+  if (viaBridge && typeof viaBridge === 'object') return viaBridge
+  return spawnWorker(command, target, flags)
 }
 
 function header(result) {

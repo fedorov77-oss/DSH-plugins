@@ -1,0 +1,15 @@
+project: Плагин вложений
+product: green
+spec: ready
+owner: разработчик
+ready:
+- doc_read, doc_meta, doc_convert, img_ocr
+- OCR rus через tesseract
+- опубликован в npm 1.0.0
+- лимиты и лог вызовов
+left:
+- проверка владельцем
+- публикация в каталог
+next_step: тест на реальном скане
+spec_file: D:\Projects\miishka-redesign\library\projects\miishka\PLUGIN_BRIEF_ATTACHMENTS_2026-12-01.docx
+updated: '2026-12-01T13:49:33+03:00'
