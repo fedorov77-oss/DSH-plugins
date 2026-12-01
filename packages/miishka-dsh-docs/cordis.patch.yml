@@ -1,0 +1,4 @@
+# Documents: read, inspect, convert and OCR files for the agent.
+- insert:
+    - id: dsh-docs
+      name: miishka-dsh-docs

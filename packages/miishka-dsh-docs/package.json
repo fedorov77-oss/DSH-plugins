@@ -1,0 +1,43 @@
+{
+  "name": "miishka-dsh-docs",
+  "version": "1.0.0",
+  "description": "Read, inspect, convert and OCR documents for DeepSeek Harness agents.",
+  "type": "module",
+  "license": "MIT",
+  "icon": "./icon.svg",
+  "homepage": "https://miishka-ai.ru",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fedorov77-oss/DSH-plugins.git",
+    "directory": "packages/miishka-dsh-docs"
+  },
+  "bugs": {
+    "url": "https://github.com/fedorov77-oss/DSH-plugins/issues"
+  },
+  "funding": [
+    { "type": "individual", "url": "https://miishka-ai.ru" }
+  ],
+  "keywords": ["dsh-plugin", "documents", "docx", "pdf", "xlsx", "ocr"],
+  "engines": {
+    "dsh": "^0.2.3-alpha.2"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "index.js",
+    "worker.py",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
