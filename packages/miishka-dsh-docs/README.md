@@ -27,7 +27,9 @@ img_ocr       текст и средняя уверенность через tes
 
 ## Зависимости
 
-Нужны `python-docx`, `openpyxl`, `python-pptx`, `pypdf` в том же Python, что использует DSH (по умолчанию — рантайм DSH). OCR опционален: `tesseract` в PATH; без него `img_ocr` возвращает ошибку с инструкцией.
+Нужны `python-docx`, `openpyxl`, `python-pptx`, `pypdf` в том же Python, что использует DSH (по умолчанию — рантайм DSH).
+
+OCR опционален: `tesseract` ищется в PATH, затем в `C:\Program Files\Tesseract-OCR`; языковые данные берутся из `TESSDATA_PREFIX`, по умолчанию `D:\Tools\Tesseract\tessdata` (там должны быть `rus.traineddata`, `eng.traineddata` и папка `configs`). Без OCR `img_ocr` возвращает ошибку с инструкцией.
 
 ## Версия и изменения
 

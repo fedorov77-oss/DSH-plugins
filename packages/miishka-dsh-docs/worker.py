@@ -423,24 +423,41 @@ def convert(path: Path, info: dict, to: str) -> dict:
     return {"ok": True, "path": str(out), "bytes": out.stat().st_size, "meta": info}
 
 
+def tesseract_binary() -> str:
+    found = shutil.which("tesseract")
+    if found:
+        return found
+    for candidate in (
+        r"C:\Program Files\Tesseract-OCR\tesseract.exe",
+        r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe",
+    ):
+        if Path(candidate).exists():
+            return candidate
+    return ""
+
+
 def ocr(path: Path, info: dict, lang: str) -> dict:
-    binary = shutil.which("tesseract")
+    binary = tesseract_binary()
     if not binary:
         return fail("tesseract не найден: установите Tesseract OCR и добавьте в PATH, затем повторите")
     if info["ext"] not in IMAGES and info["ext"] != ".pdf":
         return fail(f"OCR поддерживает изображения и PDF, не {info['ext']}")
     started = time.monotonic()
+    env = dict(os.environ)
+    tessdata = Path(os.environ.get("TESSDATA_PREFIX") or r"D:\Tools\Tesseract\tessdata")
+    if (tessdata / "rus.traineddata").exists() or (tessdata / "eng.traineddata").exists():
+        env["TESSDATA_PREFIX"] = str(tessdata)
     out_base = temp_out(path.stem)
     result = subprocess.run([binary, str(path), str(out_base), "-l", lang or "rus+eng", "tsv"],
-                            capture_output=True, text=True, timeout=300)
+                            capture_output=True, text=True, timeout=300, env=env)
     if result.returncode != 0:
         return fail("tesseract: " + (result.stderr or result.stdout or "")[:200])
     tsv = Path(str(out_base) + ".tsv")
     text = ""
+    words: list[str] = []
+    confidences: list[float] = []
     if tsv.exists():
         rows = tsv.read_text(encoding="utf-8", errors="replace").splitlines()
-        words = []
-        confidences = []
         for row in rows[1:]:
             cols = row.split("\t")
             if len(cols) >= 12 and cols[11].strip():
@@ -450,6 +467,8 @@ def ocr(path: Path, info: dict, lang: str) -> dict:
                 except ValueError:
                     pass
         text = " ".join(words)
+    else:
+        return fail("tesseract не создал TSV: " + (result.stderr or result.stdout or "")[:200])
     return {"ok": True, "content": text, "confidence": (sum(confidences) / len(confidences) / 100) if confidences else None,
             "seconds": round(time.monotonic() - started, 2), "meta": info}
 
