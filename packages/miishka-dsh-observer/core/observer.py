@@ -573,6 +573,35 @@ def to_markdown(data: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+PACKAGE_NAMES = [
+    "miishka-dsh-voice", "miishka-dsh-usage-meter", "miishka-dsh-searxng-search",
+    "miishka-dsh-theme", "miishka-dsh-image-standardizer", "miishka-dsh-tts-host",
+    "miishka-dsh-knowledge",
+]
+
+
+def write_packages_snapshot() -> str:
+    """Daily npm snapshot for the «Пакеты» block; failures stay silent."""
+    import urllib.request
+
+    analytics = Path(r"D:\Projects\miishka-redesign\library\analytics")
+    analytics.mkdir(parents=True, exist_ok=True)
+    today = datetime.now().astimezone().date().isoformat()
+    rows = []
+    for name in PACKAGE_NAMES:
+        try:
+            url = f"https://api.npmjs.org/downloads/point/last-week/{name}"
+            with urllib.request.urlopen(url, timeout=10) as response:
+                data = json.loads(response.read().decode())
+            rows.append({"name": name, "week": data.get("downloads", 0)})
+        except Exception:
+            rows.append({"name": name, "week": None})
+    snapshot = {"date": today, "at": now_iso(), "totals": {"week": sum(row["week"] or 0 for row in rows)}, "packages": rows}
+    path = analytics / f"packages_metrics_{today}.json"
+    path.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2), encoding="utf-8")
+    return str(path)
+
+
 def write_report(data: dict) -> tuple[Path, Path]:
     REPORTS.mkdir(parents=True, exist_ok=True)
     stamp = data["at"][:10]
@@ -600,6 +629,10 @@ def main() -> int:
     data = collect()
     if args.report:
         md, js = write_report(data)
+        try:
+            write_packages_snapshot()
+        except Exception:
+            pass
         data["reportMd"] = str(md)
         data["reportJson"] = str(js)
     if args.json:

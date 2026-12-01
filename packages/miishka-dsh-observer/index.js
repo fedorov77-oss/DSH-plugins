@@ -16,7 +16,20 @@ const PYTHON = process.env.DSH_OBSERVER_PYTHON
 export const name = 'miishka-dsh-observer'
 export const inject = ['webServer', 'tools']
 
-function runCore(args) {
+const BRIDGE = process.env.DSH_OBSERVER_BRIDGE || 'http://127.0.0.1:8097'
+
+async function bridgeGet(path) {
+  try {
+    const response = await fetch(BRIDGE + path, { signal: AbortSignal.timeout(120000) })
+    const data = await response.json().catch(() => ({}))
+    if (!response.ok) return { ok: false, code: response.status, error: data.error || `HTTP ${response.status}`, data }
+    return { ok: true, code: response.status, data }
+  } catch {
+    return null
+  }
+}
+
+function spawnCore(args) {
   return new Promise((resolve) => {
     const child = spawn(PYTHON, [OBSERVER, ...args], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
     let out = ''
@@ -33,6 +46,22 @@ function runCore(args) {
       }
     })
   })
+}
+
+async function runCore(args) {
+  const viaBridge = args.includes('--projects') ? '/projects'
+    : args.includes('--report') ? '/run'
+    : args.includes('--json') ? '/report'
+    : null
+  if (viaBridge) {
+    const result = await bridgeGet(viaBridge)
+    if (result) {
+      if (viaBridge === '/projects') return { ok: true, code: 200, data: result.data }
+      if (viaBridge === '/run') return { ok: true, code: 200, data: result.data.report }
+      return { ok: true, code: 200, data: result.data.report }
+    }
+  }
+  return spawnCore(args)
 }
 
 function reportDates() {
