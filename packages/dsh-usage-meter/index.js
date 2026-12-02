@@ -7,13 +7,44 @@
  *   - HTTP for the «Расход» view: /usage-meter/report, /usage-meter/balance
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { packagesBlock } from './packages.js'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
 const DIR = join(homedir(), '.dsh', 'usage-meter')
 const LEDGER = join(DIR, 'usage.jsonl')
+const BALANCE_LOG = join(DIR, 'balance.jsonl')
 const TUNNEL = 'https://api.aitunnel.ru/v1'
 const balanceCache = { at: 0, value: null }
+const NPM_PACKAGES = [
+  'miishka-dsh-voice',
+  'miishka-dsh-usage-meter',
+  'miishka-dsh-searxng-search',
+  'miishka-dsh-theme',
+  'miishka-dsh-image-standardizer',
+  'miishka-dsh-tts-host',
+  'miishka-dsh-knowledge',
+]
+const downloadsCache = { at: 0, value: null }
+const GITHUB_REPO = 'fedorov77-oss/DSH-plugins'
+const LINKS = [
+  { label: 'npm', url: 'https://www.npmjs.com/package/miishka-dsh-voice' },
+  { label: 'GitHub', url: 'https://github.com/fedorov77-oss/DSH-plugins' },
+  { label: 'релиз', url: 'https://github.com/fedorov77-oss/DSH-plugins/releases/tag/v1.0.0' },
+  { label: 'сайт', url: 'https://miishka-ai.ru' },
+]
+
+function keyReminders(config) {
+  const out = []
+  const map = (config && config.reminders) || {}
+  for (const name of Object.keys(map)) {
+    const date = map[name]
+    const at = Date.parse(date)
+    if (!Number.isFinite(at)) continue
+    out.push({ name, date, days: Math.ceil((at - Date.now()) / 86_400_000) })
+  }
+  return out
+}
 
 export const name = 'dsh-usage-meter'
 export const inject = ['tools', 'webServer']
@@ -86,9 +117,61 @@ function textReport(days, prices) {
   return lines.join('\n')
 }
 
+function recordBalance(balance) {
+  if (balance === null || balance === undefined) return
+  try {
+    mkdirSync(DIR, { recursive: true })
+    const previous = readBalanceLog()
+    const last = previous[previous.length - 1]
+    if (last && last.balance === balance && Date.now() - last.at < 30 * 60_000) return
+    appendFileSync(BALANCE_LOG, JSON.stringify({ at: Date.now(), balance }) + '\n', 'utf8')
+  } catch {
+    // history is best effort
+  }
+}
+
+function readBalanceLog() {
+  if (!existsSync(BALANCE_LOG)) return []
+  const rows = []
+  for (const line of readFileSync(BALANCE_LOG, 'utf8').split('\n')) {
+    if (!line.trim()) continue
+    try {
+      const row = JSON.parse(line)
+      if (typeof row.balance === 'number' && typeof row.at === 'number') rows.push(row)
+    } catch {
+      // skip broken line
+    }
+  }
+  return rows.sort((a, b) => a.at - b.at)
+}
+
+function balanceFacts() {
+  const rows = readBalanceLog()
+  if (!rows.length) return { ok: false, error: 'нет истории баланса' }
+  const last = rows[rows.length - 1]
+  const startOfDay = new Date()
+  startOfDay.setHours(0, 0, 0, 0)
+  const today = rows.filter((r) => r.at >= startOfDay.getTime())
+  const dayBase = today.length ? today[0] : rows.filter((r) => r.at < startOfDay.getTime()).slice(-1)[0]
+  const daySpent = dayBase ? Math.max(0, dayBase.balance - last.balance) : null
+  const totalSpent = Math.max(0, rows[0].balance - last.balance)
+  return {
+    ok: true,
+    balance: last.balance,
+    updatedAt: last.at,
+    daySpent: daySpent === null ? null : Math.round(daySpent * 100) / 100,
+    totalSpent: Math.round(totalSpent * 100) / 100,
+    since: rows[0].at,
+    samples: rows.length,
+  }
+}
+
 async function probeBalance() {
   const now = Date.now()
-  if (balanceCache.value && now - balanceCache.at < 4 * 60 * 60_000) return balanceCache.value
+  if (balanceCache.value && now - balanceCache.at < 30 * 60_000) {
+    recordBalance(balanceCache.value.balance)
+    return balanceCache.value
+  }
   const key = tunnelKey()
   if (!key) return { ok: false, error: 'AITUNNEL_API_KEY не найден' }
   try {
@@ -114,10 +197,90 @@ async function probeBalance() {
     }
     balanceCache.at = Date.now()
     balanceCache.value = value
+    recordBalance(value.balance)
     return value
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : String(error) }
   }
+}
+
+async function githubStats() {
+  const result = { repo: GITHUB_REPO, stars: null, forks: null, releaseDownloads: null, views: null, uniqueViews: null }
+  try {
+    const response = await fetch(`https://api.github.com/repos/${GITHUB_REPO}`, {
+      headers: { accept: 'application/vnd.github+json', 'user-agent': 'dsh-usage-meter' },
+      signal: AbortSignal.timeout(8000),
+    })
+    if (response.ok) {
+      const data = await response.json()
+      result.stars = data.stargazers_count ?? null
+      result.forks = data.forks_count ?? null
+    }
+  } catch {
+    // offline or rate-limited
+  }
+  try {
+    const response = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases`, {
+      headers: { accept: 'application/vnd.github+json', 'user-agent': 'dsh-usage-meter' },
+      signal: AbortSignal.timeout(8000),
+    })
+    if (response.ok) {
+      const releases = await response.json()
+      let total = 0
+      for (const release of Array.isArray(releases) ? releases : []) {
+        for (const asset of release.assets || []) total += asset.download_count || 0
+      }
+      result.releaseDownloads = total
+    }
+  } catch {
+    // ignore
+  }
+  try {
+    const token = readFileSync(join(homedir(), '.gh-token'), 'utf8').trim()
+    if (token) {
+      const response = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/traffic/views`, {
+        headers: {
+          accept: 'application/vnd.github+json',
+          authorization: `Bearer ${token}`,
+          'user-agent': 'dsh-usage-meter',
+        },
+        signal: AbortSignal.timeout(8000),
+      })
+      if (response.ok) {
+        const data = await response.json()
+        result.views = data.count ?? null
+        result.uniqueViews = data.uniques ?? null
+      }
+    }
+  } catch {
+    // no token or offline
+  }
+  return result
+}
+
+async function npmDownloads() {
+  const now = Date.now()
+  if (downloadsCache.value && now - downloadsCache.at < 10 * 60_000) return downloadsCache.value
+  const rows = []
+  for (const name of NPM_PACKAGES) {
+    const row = { name, week: null, month: null }
+    for (const [period, key] of [['last-week', 'week'], ['last-month', 'month']]) {
+      try {
+        const response = await fetch(`https://api.npmjs.org/downloads/point/${period}/${name}`, {
+          signal: AbortSignal.timeout(8000),
+        })
+        const data = await response.json()
+        if (response.ok && typeof data.downloads === 'number') row[key] = data.downloads
+      } catch {
+        // npm has not indexed a fresh package yet
+      }
+    }
+    rows.push(row)
+  }
+  const value = { at: now, packages: rows, github: await githubStats() }
+  downloadsCache.at = now
+  downloadsCache.value = value
+  return value
 }
 
 export function apply(ctx, config = {}) {
@@ -179,6 +342,26 @@ export function apply(ctx, config = {}) {
     },
   }))
 
+  ctx.effect(() => ctx.tools.register({
+    name: 'npm_downloads',
+    description: 'Weekly and monthly npm download counts for the published miishka DSH plugins.',
+    parameters: { type: 'object', properties: {}, additionalProperties: false },
+    output: {
+      schema: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] },
+      render: (_args, value) => [{ type: 'text', text: value.text }],
+    },
+    async execute() {
+      const data = await npmDownloads()
+      const lines = data.packages.map((p) => `${p.name}\tнеделя ${p.week ?? '—'}\tмесяц ${p.month ?? '—'}`)
+      const week = data.packages.reduce((sum, p) => sum + (p.week || 0), 0)
+      lines.push(`ИТОГО за неделю: ${week}`)
+      if (data.github) {
+        lines.push(`GitHub ${data.github.repo}: звёзды ${data.github.stars ?? '—'}, форки ${data.github.forks ?? '—'}, скачиваний релизов ${data.github.releaseDownloads ?? '—'}, просмотры 14 дн ${data.github.views ?? '—'} (уникальных ${data.github.uniqueViews ?? '—'})`)
+      }
+      return { text: lines.join('\n') }
+    },
+  }))
+
   ctx.effect(() => ctx.webServer.register({
     kind: 'prefix',
     path: '/usage-meter',
@@ -197,8 +380,20 @@ export function apply(ctx, config = {}) {
           send({ ok: true, ...reportData(days, prices) })
           return
         }
+        if (url.pathname === '/usage-meter/packages') {
+          send(await packagesBlock())
+          return
+        }
+        if (url.pathname === '/usage-meter/facts') {
+          send(balanceFacts())
+          return
+        }
         if (url.pathname === '/usage-meter/balance') {
           send(await probeBalance())
+          return
+        }
+        if (url.pathname === '/usage-meter/downloads') {
+          send({ ok: true, ...(await npmDownloads()), links: LINKS, reminders: keyReminders(config) })
           return
         }
         res.writeHead(404, { 'content-type': 'application/json; charset=utf-8' })

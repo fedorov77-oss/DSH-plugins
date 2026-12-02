@@ -1,0 +1,53 @@
+{
+  "name": "miishka-dsh-publisher",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Publication pipeline for Telegram and VK: drafts, approval, schedule, publish, stats.",
+  "engines": {
+    "dsh": "^0.2.3-alpha.2"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "icon": "./icon.svg",
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fedorov77-oss/DSH-plugins.git",
+    "directory": "packages/dsh-publisher"
+  },
+  "homepage": "https://miishka-ai.ru",
+  "bugs": {
+    "url": "https://github.com/fedorov77-oss/DSH-plugins/issues"
+  },
+  "license": "MIT",
+  "keywords": [
+    "dsh-plugin",
+    "publisher",
+    "telegram",
+    "vk"
+  ]
+}

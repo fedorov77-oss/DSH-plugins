@@ -1,7 +1,0 @@
-{
-  "meta": {
-    "title": "Token usage view",
-    "description": "Records the token usage of every assistant message and adds a «Расход» conversation view with per-model totals and the AITunnel balance. Also exposes usage_report and tunnel_balance tools.",
-    "detail": "docs/DETAIL.md"
-  }
-}

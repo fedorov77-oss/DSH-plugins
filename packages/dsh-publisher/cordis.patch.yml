@@ -1,0 +1,4 @@
+# Publication pipeline: drafts, approval, schedule, publish to Telegram/VK.
+- insert:
+    - id: publisher
+      name: '@local/dsh-publisher'

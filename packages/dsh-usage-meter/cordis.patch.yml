@@ -1,4 +1,8 @@
-# Registers miishka-dsh-usage-meter.
+# Token and money meter for DSH.
+# Ledger: ~/.dsh/usage-meter/usage.jsonl
+# Prices are rubles per 1M tokens: { "provider/model": { in: 0, out: 0 } }
 - insert:
     - id: usage-meter
-      name: 'miishka-dsh-usage-meter'
+      name: '@local/dsh-usage-meter'
+      config:
+        prices: {}
