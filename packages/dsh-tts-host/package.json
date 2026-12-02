@@ -1,6 +1,6 @@
 {
   "name": "miishka-dsh-tts-host",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "description": "Speaks every finished assistant message through a local TTS bridge at 127.0.0.1:8765/say. Tool-call steps are skipped. Requires the bridge service.",
   "keywords": [
     "dsh-plugin",

@@ -1,7 +1,6 @@
 {
   "name": "miishka-dsh-publisher",
-  "version": "0.1.1",
-  "private": true,
+  "version": "0.1.2",
   "type": "module",
   "description": "Publication pipeline for Telegram and VK: drafts, approval, schedule, publish, stats.",
   "engines": {
