@@ -15,7 +15,8 @@ window.__ModuleLoader__.load({
     const muted = { color: 'var(--dsw-alias-label-secondary, #64748b)' };
     const cell = { padding: '4px 10px 4px 0', whiteSpace: 'nowrap' };
 
-    function UsageView() {
+    function UsageView(props) {
+      const inputActions = props && props.inputActions;
       const [data, setData] = useState(null);
       const [balance, setBalance] = useState(null);
       const [downloads, setDownloads] = useState(null);
@@ -58,10 +59,20 @@ window.__ModuleLoader__.load({
       const total = (data && data.total) || { calls: 0, input: 0, output: 0, rub: 0 };
       const models = (data && data.models) || [];
 
+      const quoteSelection = useCallback(() => {
+        const text = String(typeof window !== 'undefined' && window.getSelection ? window.getSelection() : '').trim();
+        if (!text) return;
+        const body = '> ' + text.slice(0, 2000).replace(/\r?\n+/g, '\n> ') + '\n\n— Расход';
+        if (inputActions && typeof inputActions.insertQuote === 'function') inputActions.insertQuote(text.slice(0, 2000), 'Цитата');
+        else if (inputActions && typeof inputActions.setDraft === 'function') inputActions.setDraft(body);
+        else try { navigator.clipboard.writeText(body); } catch { /* ignore */ }
+      }, [inputActions]);
+
       return h('div', { style: { padding: '18px 22px', fontSize: 13, overflow: 'auto', height: '100%' } },
         h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 12 } },
           h('div', { style: { fontWeight: 700, fontSize: 15 } }, 'Расход за сутки'),
-          h('button', {
+                      h('button', { type: 'button', onClick: quoteSelection, style: btn }, 'Цитировать'),
+h('button', {
             type: 'button',
             onClick: load,
             style: { fontSize: 11, padding: '2px 8px', borderRadius: 6, cursor: 'pointer', border: '1px solid var(--dsw-alias-border-l2, #cbd5e1)', background: 'transparent', color: 'inherit' },

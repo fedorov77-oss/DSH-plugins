@@ -62,7 +62,8 @@ window.__ModuleLoader__.load({
 
     // ---------- Projects view ----------
 
-    function ProjectsView() {
+    function ProjectsView(props) {
+      const inputActions = props && props.inputActions;
       const [projects, setProjects] = useState(null);
       const [report, setReport] = useState(null);
       const [dates, setDates] = useState([]);
@@ -127,6 +128,15 @@ window.__ModuleLoader__.load({
       }, [report]);
 
       const current = list.find((project) => project.project === selected) || null;
+
+      const quoteSelection = useCallback(() => {
+        const text = String(typeof window !== 'undefined' && window.getSelection ? window.getSelection() : '').trim();
+        if (!text) return;
+        const body = '> ' + text.slice(0, 2000).replace(/\r?\n+/g, '\n> ') + '\n\n— Проекты';
+        if (inputActions && typeof inputActions.insertQuote === 'function') inputActions.insertQuote(text.slice(0, 2000), 'Цитата');
+        else if (inputActions && typeof inputActions.setDraft === 'function') inputActions.setDraft(body);
+        else try { navigator.clipboard.writeText(body); } catch { /* ignore */ }
+      }, [inputActions]);
 
       return h('div', { style: { padding: '18px 22px', fontSize: 13, overflow: 'auto', height: '100%' } },
         h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 4 } },
@@ -277,7 +287,8 @@ window.__ModuleLoader__.load({
       return h('div', { style: { padding: '18px 22px', fontSize: 13, overflow: 'auto', height: '100%' } },
         h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 4 } },
           h('div', { style: { fontWeight: 700, fontSize: 16 } }, `Наблюдатель · ${report ? report.at.slice(0, 16).replace('T', ', ') : 'нет данных'}`),
-          h('div', { style: { display: 'flex', gap: 8, alignItems: 'center' } },
+                      h('button', { type: 'button', onClick: quoteSelection, style: btn }, 'Цитировать'),
+h('div', { style: { display: 'flex', gap: 8, alignItems: 'center' } },
             h(HistoryPicker, { dates, value: date, onChange: (value) => { setDate(value); load(value); } }),
             h(RunButton, { onRun: run, busy }))),
         h('div', { style: { ...muted, fontSize: 12, marginBottom: 10 } },

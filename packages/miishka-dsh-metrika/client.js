@@ -31,7 +31,8 @@ window.__ModuleLoader__.load({
       return Number(value || 0).toLocaleString('ru-RU');
     }
 
-    function MetrikaView() {
+    function MetrikaView(props) {
+      const inputActions = props && props.inputActions;
       const [sites, setSites] = useState([]);
       const [tokenFile, setTokenFile] = useState('');
       const [site, setSite] = useState('');
@@ -69,6 +70,15 @@ window.__ModuleLoader__.load({
       const today = report && report.daily && report.daily.length ? report.daily[report.daily.length - 1].visits : 0;
       const pages = report && report.pages ? report.pages.slice(0, pagesOpen ? 20 : 5) : [];
 
+      const quoteSelection = useCallback(() => {
+        const text = String(typeof window !== 'undefined' && window.getSelection ? window.getSelection() : '').trim();
+        if (!text) return;
+        const body = '> ' + text.slice(0, 2000).replace(/\r?\n+/g, '\n> ') + '\n\n— Метрика';
+        if (inputActions && typeof inputActions.insertQuote === 'function') inputActions.insertQuote(text.slice(0, 2000), 'Цитата');
+        else if (inputActions && typeof inputActions.setDraft === 'function') inputActions.setDraft(body);
+        else try { navigator.clipboard.writeText(body); } catch { /* ignore */ }
+      }, [inputActions]);
+
       return h('div', { style: { padding: '18px 22px', fontSize: 13, overflow: 'auto', height: '100%' } },
         h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 10 } },
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 10 } },
@@ -90,7 +100,8 @@ window.__ModuleLoader__.load({
                 h('div', { style: { ...muted, fontSize: 11, padding: '6px 8px' } }, '+ добавить сайт — в настройках плагина')) : null),
             current && current.counter ? h('span', { style: { ...muted, fontSize: 11 } }, `счётчик ${current.counter}`) : null,
             tokenFile ? h('span', { style: { ...muted, fontSize: 10 } }, tokenFile) : null),
-          h('div', { style: { display: 'flex', gap: 6, alignItems: 'center' } },
+                      h('button', { type: 'button', onClick: quoteSelection, style: btn }, 'Цитировать'),
+h('div', { style: { display: 'flex', gap: 6, alignItems: 'center' } },
             PERIODS.map(([value, label]) => h('button', {
               key: value, type: 'button', onClick: () => setPeriod(value), style: chip(period === value),
             }, label)),
