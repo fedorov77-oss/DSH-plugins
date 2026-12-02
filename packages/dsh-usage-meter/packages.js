@@ -82,7 +82,10 @@ function healthOf(dir, releaseDate, issuesTotal) {
   return { passed: checks.filter((check) => check.ok).length, total: checks.length, checks }
 }
 
+const blockCache = { at: 0, value: null }
+
 export async function packagesBlock() {
+  if (blockCache.value && Date.now() - blockCache.at < 10 * 60_000) return blockCache.value
   const dirs = packageDirs()
   const names = [...dirs.keys()]
   const tokenFile = join(process.env.USERPROFILE || '', '.gh-token')
@@ -110,8 +113,7 @@ export async function packagesBlock() {
     issuesClosed = real.length - issuesOpen
   }
 
-  const rows = []
-  for (const name of names) {
+  const rows = (await Promise.all(names.map(async (name) => {
     const dir = dirs.get(name)
     const registryName = name
     const latest = await json(`https://registry.npmjs.org/${registryName}`)
@@ -133,7 +135,7 @@ export async function packagesBlock() {
     const allVersionDownloads = Object.values(versionDownloads).reduce((sum, value) => sum + Number(value || 0), 0)
     const latestShare = allVersionDownloads ? Math.round((100 * latestDownloads) / allVersionDownloads) : null
     const health = healthOf(dir, versionDate, issuesOpen === null ? 0 : issuesOpen + issuesClosed)
-    rows.push({
+    return ({
       name: name.replace(/^miishka-dsh-/, ''),
       npm: name,
       week: weekDownloads,
@@ -146,7 +148,7 @@ export async function packagesBlock() {
       repository: Boolean(health.checks.find((check) => check.id === 'repository')?.ok),
       fresh: versionDate ? Date.now() - new Date(versionDate).getTime() < 7 * 86400000 : false,
     })
-  }
+  })))
   rows.sort((a, b) => (b.week ?? -1) - (a.week ?? -1))
 
   const totalWeek = rows.reduce((sum, row) => sum + (row.week || 0), 0)
@@ -185,7 +187,7 @@ export async function packagesBlock() {
     // no history yet
   }
 
-  return {
+  const payload = {
     ok: true,
     at: new Date().toISOString(),
     totals: {
@@ -202,4 +204,7 @@ export async function packagesBlock() {
     history,
     cost: null,
   }
+  blockCache.at = Date.now()
+  blockCache.value = payload
+  return payload
 }
