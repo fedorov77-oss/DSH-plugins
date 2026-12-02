@@ -1,0 +1,53 @@
+{
+  "name": "miishka-dsh-crm",
+  "version": "1.0.1",
+  "description": "Mini-CRM tab for DeepSeek Harness: leads, deals, products, conversations and analytics over mini.db.",
+  "type": "module",
+  "license": "MIT",
+  "icon": "./icon.svg",
+  "homepage": "https://miishka-ai.ru",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fedorov77-oss/DSH-plugins.git",
+    "directory": "packages/dsh-crm"
+  },
+  "bugs": {
+    "url": "https://github.com/fedorov77-oss/DSH-plugins/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "crm",
+    "leads",
+    "deals"
+  ],
+  "engines": {
+    "dsh": "^0.2.3-alpha.2"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

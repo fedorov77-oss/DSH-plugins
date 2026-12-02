@@ -1,0 +1,6 @@
+# Mini-CRM: a «CRM» tab that embeds the local FastAPI app.
+- insert:
+    - id: crm
+      name: miishka-dsh-crm
+      config:
+        url: 'http://127.0.0.1:8002'
