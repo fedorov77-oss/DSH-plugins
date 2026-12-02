@@ -14,6 +14,10 @@ window.__ModuleLoader__.load({
 
     const muted = { color: 'var(--dsw-alias-label-secondary, #64748b)' };
     const cell = { padding: '4px 10px 4px 0', whiteSpace: 'nowrap' };
+    const btn = {
+      padding: '3px 10px', borderRadius: 6, cursor: 'pointer', fontSize: 12,
+      border: '1px solid var(--dsw-alias-border-l2, #cbd5e1)', background: 'transparent', color: 'inherit',
+    };
 
     function UsageView(props) {
       const inputActions = props && props.inputActions;

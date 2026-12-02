@@ -141,6 +141,7 @@ window.__ModuleLoader__.load({
       return h('div', { style: { padding: '18px 22px', fontSize: 13, overflow: 'auto', height: '100%' } },
         h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 4 } },
           h('div', { style: { fontWeight: 700, fontSize: 16 } }, `Проекты · ${report ? report.at.slice(0, 16).replace('T', ', ') : 'нет данных'}`),
+          h('button', { type: 'button', onClick: quoteSelection, style: btn }, 'Цитировать'),
           h('div', null)),
         h('div', { style: { ...muted, fontSize: 12, marginBottom: 10 } },
           'Источник: STATUS.yaml · отчёт observer_YYYY-MM-DD · сортировка «требует внимания»'),
@@ -245,7 +246,8 @@ window.__ModuleLoader__.load({
 
     // ---------- Findings view ----------
 
-    function FindingsView() {
+    function FindingsView(props) {
+      const inputActions = props && props.inputActions;
       const [report, setReport] = useState(null);
       const [dates, setDates] = useState([]);
       const [date, setDate] = useState('');
@@ -274,6 +276,14 @@ window.__ModuleLoader__.load({
         if (!result.data.ok) { setError('Ошибка ядра: ' + (result.data.error || result.data.code || 'неизвестно')); return; }
         await load();
       }, [load]);
+
+      const quoteSelection = useCallback(() => {
+        const text = String(typeof window !== 'undefined' && window.getSelection ? window.getSelection() : '').trim();
+        if (!text) return;
+        const body = '> ' + text.slice(0, 2000).replace(/\r?\n+/g, '\n> ') + '\n\n— Находки';
+        if (inputActions && typeof inputActions.insertQuote === 'function') inputActions.insertQuote(text.slice(0, 2000), 'Находки');
+        else if (inputActions && typeof inputActions.setDraft === 'function') inputActions.setDraft(body);
+      }, [inputActions]);
 
       const findings = report ? report.findings || [] : [];
       const visible = useMemo(() => {
