@@ -1,6 +1,6 @@
 {
   "name": "miishka-dsh-theme",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Overrides DSH theme tokens with the MIISHKA palette for light and dark modes.",
   "keywords": [
     "dsh-plugin",
@@ -50,5 +50,8 @@
     "type": "git",
     "url": "git+https://github.com/fedorov77-oss/DSH-plugins.git",
     "directory": "packages/dsh-theme"
+  },
+  "bugs": {
+    "url": "https://github.com/fedorov77-oss/DSH-plugins/issues"
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "miishka-dsh-observer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Observer panel for DeepSeek Harness: project traffic lights and deterministic findings.",
   "type": "module",
   "license": "MIT",
@@ -14,7 +14,12 @@
   "bugs": {
     "url": "https://github.com/fedorov77-oss/DSH-plugins/issues"
   },
-  "keywords": ["dsh-plugin", "projects", "status", "observer"],
+  "keywords": [
+    "dsh-plugin",
+    "projects",
+    "status",
+    "observer"
+  ],
   "engines": {
     "dsh": "^0.2.3-alpha.2"
   },
@@ -31,7 +36,8 @@
     "locale",
     "icon.svg",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "core"
   ],
   "dsh": {
     "bundle": {
@@ -44,5 +50,11 @@
         "@deepseek-ai/dsh-client-ui-conversation"
       ]
     }
-  }
+  },
+  "funding": [
+    {
+      "type": "individual",
+      "url": "https://miishka-ai.ru"
+    }
+  ]
 }

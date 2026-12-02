@@ -1,6 +1,6 @@
 {
   "name": "miishka-dsh-tts-host",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Speaks every finished assistant message through a local TTS bridge at 127.0.0.1:8765/say. Tool-call steps are skipped. Requires the bridge service.",
   "keywords": [
     "dsh-plugin",
@@ -41,5 +41,8 @@
     "type": "git",
     "url": "git+https://github.com/fedorov77-oss/DSH-plugins.git",
     "directory": "packages/dsh-tts-host"
+  },
+  "bugs": {
+    "url": "https://github.com/fedorov77-oss/DSH-plugins/issues"
   }
 }

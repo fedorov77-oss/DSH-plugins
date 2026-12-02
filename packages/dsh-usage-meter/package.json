@@ -1,6 +1,6 @@
 {
-  "name": "@local/dsh-usage-meter",
-  "version": "1.1.0",
+  "name": "miishka-dsh-usage-meter",
+  "version": "1.1.1",
   "private": true,
   "type": "module",
   "description": "Token usage ledger, AITunnel balance probe and the «Расход» conversation view for DeepSeek Harness.",
@@ -29,5 +29,21 @@
         "@deepseek-ai/dsh-client-ui-conversation"
       ]
     }
-  }
+  },
+  "license": "MIT",
+  "homepage": "https://miishka-ai.ru",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fedorov77-oss/DSH-plugins.git",
+    "directory": "packages/dsh-usage-meter"
+  },
+  "bugs": {
+    "url": "https://github.com/fedorov77-oss/DSH-plugins/issues"
+  },
+  "funding": [
+    {
+      "type": "individual",
+      "url": "https://miishka-ai.ru"
+    }
+  ]
 }

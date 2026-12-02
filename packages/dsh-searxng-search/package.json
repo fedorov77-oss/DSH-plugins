@@ -1,6 +1,6 @@
 {
   "name": "miishka-dsh-searxng-search",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Registers a web search provider backed by a local SearXNG instance and points DSH web search at it. Requires SearXNG reachable at 127.0.0.1:8080 with format=json enabled.",
   "keywords": [
     "dsh-plugin",
@@ -41,5 +41,8 @@
     "type": "git",
     "url": "git+https://github.com/fedorov77-oss/DSH-plugins.git",
     "directory": "packages/dsh-searxng-search"
+  },
+  "bugs": {
+    "url": "https://github.com/fedorov77-oss/DSH-plugins/issues"
   }
 }
