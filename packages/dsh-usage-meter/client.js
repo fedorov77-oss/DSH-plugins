@@ -22,6 +22,7 @@ window.__ModuleLoader__.load({
     function UsageView(props) {
       const inputActions = props && props.inputActions;
       const [data, setData] = useState(null);
+      const [quotePopup, setQuotePopup] = useState(null);
       const [balance, setBalance] = useState(null);
       const [downloads, setDownloads] = useState(null);
       const [facts, setFacts] = useState(null);
@@ -72,11 +73,28 @@ window.__ModuleLoader__.load({
         else try { navigator.clipboard.writeText(body); } catch { /* ignore */ }
       }, [inputActions]);
 
-      return h('div', { style: { padding: '18px 22px', fontSize: 13, overflow: 'auto', height: '100%' } },
+      const handleSelect = useCallback((event) => {
+        const text = String(typeof window !== 'undefined' && window.getSelection ? window.getSelection() : '').trim();
+        if (!text) { setQuotePopup(null); return; }
+        setQuotePopup({ x: event.clientX, y: event.clientY });
+      }, []);
+
+      return h('div', { onMouseUp: handleSelect, style: { padding: '18px 22px', fontSize: 13, overflow: 'auto', height: '100%' } },
+        quotePopup ? h('button', {
+          type: 'button',
+          onMouseDown: (event) => event.preventDefault(),
+          onClick: () => { quoteSelection(); setQuotePopup(null); },
+          style: {
+            position: 'fixed', left: Math.min(quotePopup.x, 1400), top: Math.max(quotePopup.y - 36, 8), zIndex: 95,
+            padding: '4px 10px', borderRadius: 8, border: '1px solid var(--dsw-alias-border-l2, #cbd5e1)',
+            background: 'var(--dsw-alias-bg-layer-1, #fff)', color: 'inherit', fontSize: 12, cursor: 'pointer',
+            boxShadow: '0 6px 18px rgba(15,23,42,0.2)',
+          },
+        }, 'Цитировать') : null,
+        
         h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 12 } },
           h('div', { style: { fontWeight: 700, fontSize: 15 } }, 'Расход за сутки'),
-                      h('button', { type: 'button', onClick: quoteSelection, style: btn }, 'Цитировать'),
-h('button', {
+          h('button', {
             type: 'button',
             onClick: load,
             style: { fontSize: 11, padding: '2px 8px', borderRadius: 6, cursor: 'pointer', border: '1px solid var(--dsw-alias-border-l2, #cbd5e1)', background: 'transparent', color: 'inherit' },

@@ -65,6 +65,7 @@ window.__ModuleLoader__.load({
     function ProjectsView(props) {
       const inputActions = props && props.inputActions;
       const [projects, setProjects] = useState(null);
+      const [quotePopup, setQuotePopup] = useState(null);
       const [report, setReport] = useState(null);
       const [dates, setDates] = useState([]);
       const [date, setDate] = useState('');
@@ -138,10 +139,27 @@ window.__ModuleLoader__.load({
         else try { navigator.clipboard.writeText(body); } catch { /* ignore */ }
       }, [inputActions]);
 
-      return h('div', { style: { padding: '18px 22px', fontSize: 13, overflow: 'auto', height: '100%' } },
+      const handleSelect = useCallback((event) => {
+        const text = String(typeof window !== 'undefined' && window.getSelection ? window.getSelection() : '').trim();
+        if (!text) { setQuotePopup(null); return; }
+        setQuotePopup({ x: event.clientX, y: event.clientY });
+      }, []);
+
+      return h('div', { onMouseUp: handleSelect, style: { padding: '18px 22px', fontSize: 13, overflow: 'auto', height: '100%' } },
+        quotePopup ? h('button', {
+          type: 'button',
+          onMouseDown: (event) => event.preventDefault(),
+          onClick: () => { quoteSelection(); setQuotePopup(null); },
+          style: {
+            position: 'fixed', left: Math.min(quotePopup.x, 1400), top: Math.max(quotePopup.y - 36, 8), zIndex: 95,
+            padding: '4px 10px', borderRadius: 8, border: '1px solid var(--dsw-alias-border-l2, #cbd5e1)',
+            background: 'var(--dsw-alias-bg-layer-1, #fff)', color: 'inherit', fontSize: 12, cursor: 'pointer',
+            boxShadow: '0 6px 18px rgba(15,23,42,0.2)',
+          },
+        }, 'Цитировать') : null,
+        
         h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 4 } },
           h('div', { style: { fontWeight: 700, fontSize: 16 } }, `Проекты · ${report ? report.at.slice(0, 16).replace('T', ', ') : 'нет данных'}`),
-          h('button', { type: 'button', onClick: quoteSelection, style: btn }, 'Цитировать'),
           h('div', null)),
         h('div', { style: { ...muted, fontSize: 12, marginBottom: 10 } },
           'Источник: STATUS.yaml · отчёт observer_YYYY-MM-DD · сортировка «требует внимания»'),
@@ -249,6 +267,7 @@ window.__ModuleLoader__.load({
     function FindingsView(props) {
       const inputActions = props && props.inputActions;
       const [report, setReport] = useState(null);
+      const [quotePopup, setQuotePopup] = useState(null);
       const [dates, setDates] = useState([]);
       const [date, setDate] = useState('');
       const [filter, setFilter] = useState('all');
@@ -294,11 +313,28 @@ window.__ModuleLoader__.load({
 
       const counts = report ? report.counts : { total: 0, deterministic: 0, expert: 0, critical: 0, medium: 0, small: 0 };
 
-      return h('div', { style: { padding: '18px 22px', fontSize: 13, overflow: 'auto', height: '100%' } },
+      const handleSelect = useCallback((event) => {
+        const text = String(typeof window !== 'undefined' && window.getSelection ? window.getSelection() : '').trim();
+        if (!text) { setQuotePopup(null); return; }
+        setQuotePopup({ x: event.clientX, y: event.clientY });
+      }, []);
+
+      return h('div', { onMouseUp: handleSelect, style: { padding: '18px 22px', fontSize: 13, overflow: 'auto', height: '100%' } },
+        quotePopup ? h('button', {
+          type: 'button',
+          onMouseDown: (event) => event.preventDefault(),
+          onClick: () => { quoteSelection(); setQuotePopup(null); },
+          style: {
+            position: 'fixed', left: Math.min(quotePopup.x, 1400), top: Math.max(quotePopup.y - 36, 8), zIndex: 95,
+            padding: '4px 10px', borderRadius: 8, border: '1px solid var(--dsw-alias-border-l2, #cbd5e1)',
+            background: 'var(--dsw-alias-bg-layer-1, #fff)', color: 'inherit', fontSize: 12, cursor: 'pointer',
+            boxShadow: '0 6px 18px rgba(15,23,42,0.2)',
+          },
+        }, 'Цитировать') : null,
+        
         h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 4 } },
           h('div', { style: { fontWeight: 700, fontSize: 16 } }, `Наблюдатель · ${report ? report.at.slice(0, 16).replace('T', ', ') : 'нет данных'}`),
-                      h('button', { type: 'button', onClick: quoteSelection, style: btn }, 'Цитировать'),
-h('div', { style: { display: 'flex', gap: 8, alignItems: 'center' } },
+          h('div', { style: { display: 'flex', gap: 8, alignItems: 'center' } },
             h(HistoryPicker, { dates, value: date, onChange: (value) => { setDate(value); load(value); } }),
             h(RunButton, { onRun: run, busy }))),
         h('div', { style: { ...muted, fontSize: 12, marginBottom: 10 } },
