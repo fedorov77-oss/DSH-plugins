@@ -23,3 +23,10 @@ dsh plugin add miishka-dsh-theme
 ## Лицензия
 
 MIT.
+
+## Изменения
+
+### 1.0.1
+
+- repository, homepage и bugs в package.json: карточка пакета в npm ведёт в репозиторий
+- тег latest переставлен на опубликованную версию
