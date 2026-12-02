@@ -55,3 +55,10 @@ metrika_report({ site?, period?: "24h"|"7d"|"30d", preset?: "summary"|"sources"|
 ## Лицензия
 
 MIT.
+
+## Изменения
+
+### 1.0.1
+
+- вкладка «Метрика» и инструмент metrika_report
+- экспорт в CSV, кэш 5 минут, источники по-русски

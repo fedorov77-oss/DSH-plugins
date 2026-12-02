@@ -23,3 +23,9 @@ dsh plugin add miishka-dsh-tts-host
 ## Лицензия
 
 MIT.
+
+## Изменения
+
+### 1.0.3
+
+- Piper по умолчанию, CUDA/CPU фолбэк, трассировка в tts_host.log
