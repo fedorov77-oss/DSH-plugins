@@ -333,7 +333,7 @@ window.__ModuleLoader__.load({
         }, 'Цитировать') : null,
         
         h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 4 } },
-          h('div', { style: { fontWeight: 700, fontSize: 16 } }, `Наблюдатель · ${report ? report.at.slice(0, 16).replace('T', ', ') : 'нет данных'}`),
+          h('div', { style: { fontWeight: 700, fontSize: 16 } }, `Steward · ${report ? report.at.slice(0, 16).replace('T', ', ') : 'нет данных'}`),
           h('div', { style: { display: 'flex', gap: 8, alignItems: 'center' } },
             h(HistoryPicker, { dates, value: date, onChange: (value) => { setDate(value); load(value); } }),
             h(RunButton, { onRun: run, busy }))),
@@ -394,7 +394,7 @@ window.__ModuleLoader__.load({
           name: 'conversation.view', id: 'observer-projects', order: 80, label: 'Проекты',
         }, ProjectsView));
         ctx.slots.inject('conversation.view', () => ctx.slots.register({
-          name: 'conversation.view', id: 'observer-findings', order: 81, label: 'Наблюдатель',
+          name: 'conversation.view', id: 'observer-findings', order: 81, label: 'Steward',
         }, FindingsView));
       },
     };

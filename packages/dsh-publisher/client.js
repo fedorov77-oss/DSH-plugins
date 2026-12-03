@@ -341,7 +341,7 @@ window.__ModuleLoader__.load({
 
       return h('div', { onMouseUp: handleSelect, style: { display: 'flex', gap: 16, padding: '16px 20px', height: '100%', overflow: 'hidden', fontSize: 13 } },
         h('div', { style: { width: 330, flexShrink: 0, overflow: 'auto' } },
-          h('div', { style: { fontWeight: 700, marginBottom: 8 } }, 'Публикации'),
+          h('div', { style: { fontWeight: 700, marginBottom: 8 } }, 'Omni'),
           h('div', { style: { display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 8 } },
             ['all', 'draft', 'pending', 'approved', 'published', 'failed', 'deleted'].map((key) => h('button', {
               key, type: 'button', onClick: () => setFilter(key),
@@ -447,7 +447,7 @@ window.__ModuleLoader__.load({
           name: 'conversation.view',
           id: 'publisher',
           order: 70,
-          label: 'Публикации',
+          label: 'Omni',
         }, PublisherView));
       },
     };
