@@ -1,6 +1,6 @@
 {
   "name": "miishka-dsh-crm",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Mini-CRM tab for DeepSeek Harness: leads, deals, products, conversations and analytics over mini.db.",
   "type": "module",
   "license": "MIT",

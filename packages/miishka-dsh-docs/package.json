@@ -1,6 +1,6 @@
 {
   "name": "miishka-dsh-docs",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Read, inspect, convert and OCR documents for DeepSeek Harness agents.",
   "type": "module",
   "license": "MIT",

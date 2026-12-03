@@ -1,6 +1,6 @@
 {
   "name": "miishka-dsh-metrika",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Yandex Metrika view and metrika_report tool for DeepSeek Harness.",
   "type": "module",
   "license": "MIT",

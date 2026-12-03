@@ -1,6 +1,6 @@
 {
   "name": "miishka-dsh-knowledge",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Adds the knowledge_search tool that queries a local DSHRAG index over all project folders and returns cited fragments with file paths. Requires the DSHRAG service on 127.0.0.1:8092.",
   "keywords": [
     "dsh-plugin",

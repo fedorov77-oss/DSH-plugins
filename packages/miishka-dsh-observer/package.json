@@ -1,6 +1,6 @@
 {
   "name": "miishka-dsh-observer",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Observer panel for DeepSeek Harness: project traffic lights and deterministic findings.",
   "type": "module",
   "license": "MIT",
